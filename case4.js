@@ -1,11 +1,11 @@
-/* Case 4: term infant with a vein of Galen malformation. */
+/* Case 4: term infant with a Vein of Galen malformation. */
 (function (root) {
   'use strict';
   var E = root.NirsEngine || require('./engine.js');
   var HOUR0 = 30;
   function hourLabel(t) { return 'Hour ' + Math.round(HOUR0 + t / 60); }
   var meta = {
-    id: 'case4', num: 4, title: 'Case 4: term infant with a vein of Galen malformation', subtitle: 'Heart failure, a pulmonary hypertensive crisis and the timing of embolization',
+    id: 'case4', num: 4, title: 'Case 4: term infant with a Vein of Galen malformation', subtitle: 'Heart failure, a pulmonary hypertensive crisis and the timing of embolization',
     blurb: 'Both NIRS channels drift down while the vitals look fine. Then the renal channel collapses, and days later NIRS shows a failed wean first.',
     level: 'Advanced', optional: false, hourAt0: HOUR0, startClock: [9, 0], clockWord: 'Hour of life', hasTruth: true, clockLabel: hourLabel,
     channels: [
@@ -19,8 +19,8 @@
     teaching: [
       'In high-output biventricular failure the cerebral and renal rSO2 both drift down while the conventional vitals look acceptable. Low-dose epinephrine treats the failing heart; a fluid bolus causes pulmonary edema and makes it worse.',
       'The pulmonary hypertensive crisis showed first as a large renal drop with a normal pre-ductal SpO2 and MABP and a cerebral rSO2 that barely moved. The pre- versus post-ductal split explained it.',
-      'Creatinine lags: it was normal while NIRS had already moved.',
-      'The Bicêtre score is a snapshot of end-organ function. NIRS is not part of the validated score, but it showed continuous evidence that the baby could not tolerate a wean, which moved the baby across the band boundary.'
+      '**Creatinine and urine output are always lagging indicators** of poor renal perfusion and AKI. **Renal NIRS picks it up quickly.**',
+      'The **Bicêtre score is a snapshot of end-organ function** and helps with timing of interventions. Although NIRS is not part of the validated score, it can be used to augment decision making. In this case it demonstrated that the baby **could not tolerate a wean**, which moved the baby across the score boundary towards **early intervention**.'
     ]
   };
   var VIT = ['hr', 'spo2', 'spo2b', 'map', 'cer', 'ren'];
@@ -37,7 +37,7 @@
     for (key in k) { var v = H.val(s, key); H.set(s, key, [[20, key === 'hr' ? v + 3 : v - 2], [mins, k[key]]]); }
   }
   var def = {
-    meta: meta, seed: 404, tMax: 6900, start: 'D1',
+    meta: meta, seed: 404, tMax: 9600, start: 'D1',
     init: function (s) {
       s.wp.hr = [[-360, 158], [0, 165], [400, 175]]; s.wp.spo2 = [[-360, 96], [0, 96]]; s.wp.spo2b = [[-360, 96], [0, 96]]; s.wp.map = [[-360, 48], [0, 48]];
       s.wp.cer = [[-360, 70], [0, 58], [400, 38, 'lin']]; s.wp.ren = [[-360, 72], [0, 48], [400, 25, 'lin']];
@@ -45,7 +45,7 @@
     nodes: {
       D1: {
         heading: 'Day 2: both NIRS channels drifting down', phase: 'Day 2: both NIRS channels drifting down', title: 'Both NIRS channels are drifting down. What do you do?',
-        body: function (s, H) { return '**40-week infant, 3.5 kg, now day of life 2.** Prenatal diagnosis of vein of Galen malformation with cardiomegaly and early hydrops, intubated and ventilated since birth. **Low urine output, 0.3 mL/kg/h** in the last 24 hours. Over the last 6 hours **both the cerebral and renal rSO2 have been drifting down** while the other vitals look acceptable.'; },
+        body: function (s, H) { return '**40-week infant, 3.5 kg, now day of life 2.** Prenatal diagnosis of Vein of Galen malformation with cardiomegaly and early hydrops, intubated and ventilated since birth. **Low urine output, 0.3 mL/kg/h** in the last 24 hours. Over the last 6 hours **both the cerebral and renal rSO2 have been drifting down** while the other vitals look acceptable.'; },
         rescue: { wrongs: 3, opt: 'echo', say: 'The team does the echo.' },
         opts: [
           { id: 'echo', label: 'Bedside echo', short: 'Echo', verdict: 'right', mins: 20, why: 'The echo shows the cause: biventricular failure in a high-output state.',
@@ -55,8 +55,8 @@
             fx: function (s, H) { H.off(s, 'cer', -6, 30); H.off(s, 'ren', -6, 30); H.bump(s, 'map', 5, 8, 30); H.off(s, 'spo2', -5, 30); s.flags.overload = true; return 'The MABP rises briefly and **both the cerebral and renal rSO2 fall faster**, about 6 points over 30 minutes. **SpO2 drifts down to about 91%** and the chest X-ray shows **pulmonary edema**.'; } },
           { id: 'gas', label: 'Check a blood gas', short: 'Gas', verdict: 'wrong', mins: 15, once: true, why: 'The gas shows a mixed acidosis but nothing you can treat from it, and the drift continues.',
             fx: function () { return 'Blood gas: **mixed acidosis, pH 7.25, pCO2 53 mmHg, pO2 49 mmHg**. Nothing here changes what you would do, and the rSO2 channels keep drifting down.'; } },
-          { id: 'hus', label: 'Get a head ultrasound', short: 'Head US', verdict: 'wrong', mins: 30, why: 'It shows the known vein of Galen malformation and nothing new, and the drift continues while you wait.',
-            fx: function () { return 'Head ultrasound: **shows the vein of Galen malformation and nothing else**. The rSO2 channels keep drifting down.'; } },
+          { id: 'hus', label: 'Get a head ultrasound', short: 'Head US', verdict: 'wrong', mins: 30, why: 'It shows the known Vein of Galen malformation and nothing new, and the drift continues while you wait.',
+            fx: function () { return 'Head ultrasound: **shows the Vein of Galen malformation and nothing else**. The rSO2 channels keep drifting down.'; } },
           { id: 'observe', label: 'Observe for 60 minutes', short: 'Observe', verdict: 'wrong', mins: 60, why: 'Both channels keep falling and the urine output is dropping, so waiting only loses perfusion.',
             fx: function (s, H) { H.set(s, 'cer', [[60, 52], [400, 36]]); H.set(s, 'ren', [[60, 40], [400, 22]]); return 'After an hour the **cerebral rSO2 is about 52%** and the **renal rSO2 about 40%**.'; } }
         ]
@@ -136,37 +136,45 @@
       },
       D4b: {
         heading: 'Support restored: timing of embolization', phase: 'About 3 days later: the wean', title: 'The baby is stable on full support. What do you do about embolization?',
-        body: function (s, H) { return 'The baby is back on **FiO2 100% and nitric oxide 20 ppm** and the traces have recovered. The team is trying to decide **when embolization should happen**.'; },
-        rescue: { wrongs: 3, opt: function (s) { return s.used.bic2 ? 'urgent' : 'bic2'; }, say: 'The team steps in.' },
+        body: function (s, H) { return 'The baby is back on **FiO2 100% and nitric oxide 20 ppm** and the traces have recovered. The **Bicêtre score** is a checklist that grades how well five organs (heart, brain, lungs, liver and kidneys) are coping with a Vein of Galen malformation. **A higher score means the organs are coping better.** A score of **13 to 21** suggests embolization can wait until **3 to 5 months of age**, and a score of **8 to 12** suggests **earlier embolization**. This baby scores **13**, but the baby is **unable to wean** from support.'; },
+        rescue: { wrongs: 3, opt: 'urgent', say: 'The team steps in.' },
         opts: [
-          { id: 'bic1', label: 'Calculate the Bicêtre score from the exam before the wean', short: 'Bicêtre, pre-wean', verdict: 'wrong', mins: 15, once: true,
-            why: 'The score is a snapshot. Calculated from the pre-wean exam it gave 13, in the postpone band, and ignores what the failed wean just showed.',
-            fx: function () { return 'Bicêtre score from the pre-wean exam: **13**, which falls in the **postpone band** (13 to 21).'; } },
-          { id: 'bic2', label: 'Recalculate the Bicêtre score including the failed wean', short: 'Bicêtre, post-wean', verdict: 'right', mins: 15, once: true,
-            why: 'Recalculating with the failed wean (cardiac and renal items worse) gives 11, which moves the baby into the urgent band.',
-            fx: function (s) { s.flags.bic2 = true; return 'Bicêtre score including the failed wean: **11**, in the **urgent band** (8 to 12). The **cardiac item falls from 3 to 2** and the **renal item from 2 to 1**.'; } },
-          { id: 'rewean', label: 'Repeat the wean in 24 hours', short: 'Repeat wean', verdict: 'wrong', mins: 30, once: true,
-            why: 'The baby has already shown, on the NIRS, that it cannot tolerate the wean. Repeating it without a change in the underlying problem would be expected to fail again.',
-            fx: function () { return 'The team plans a repeat wean tomorrow. Nothing about the baby\'s **dependence on support** has changed.'; } },
-          { id: 'mri', label: 'Get a brain MRI before deciding', short: 'Brain MRI', verdict: 'wrong', mins: 45, once: true,
-            why: 'Reasonable to know the state of the brain, but it does not answer the timing question, and the cerebral rSO2 was steady.',
-            fx: function () { return 'Brain MRI: **no acute injury**. The decision about timing is still open.'; } },
-          { id: 'wait', label: 'Wait 24 hours on current support and reassess', short: 'Wait 24 h', verdict: 'wrong', mins: 60, once: true,
-            why: 'The baby is stable only because of full support, so waiting does not change the dependence on it.',
-            fx: function () { return 'A day later the baby is **stable on full support and no closer to coming off it**.'; } },
-          { id: 'urgent', label: 'Arrange urgent embolization', short: 'Urgent embolization', verdict: 'right', mins: 30, show: function (s, n) { return n.tried.length >= 2; },
-            why: 'The failed wean shows the baby depends on support, which moves the baby from the postpone band to the urgent band.',
-            fx: function (s, H) { s.flags.decision = 'urgent'; return 'The team arranges **urgent embolization** while the baby is stable on full support.'; },
+          { id: 'mri', label: 'Get a brain MRI', short: 'Brain MRI', verdict: 'wrong', mins: 45, once: 'hide',
+            why: 'The MRI is informative and shows ischemic injury, but by itself it does not settle the timing of embolization.',
+            fx: function (s) { s.flags.mri = true; return 'Brain MRI: **dilated median prosencephalic vein of Markowski** and **diffuse restricted diffusion in the periventricular white matter and watershed areas**, consistent with ischemia.'; } },
+          { id: 'rewean', label: 'Continue support and attempt a wean in 24 hours', short: 'Retry wean in 24 h', verdict: 'wrong', mins: 120, once: true,
+            why: 'The baby has already shown on the NIRS that it cannot tolerate the wean. Nothing about the underlying problem has changed, so the wean fails again.',
+            fx: function (s, H) { H.set(s, 'ren', [[60, 38], [150, 64]]); H.set(s, 'spo2b', [[60, 80], [150, 94]]); return 'A day later the wean is attempted again and **fails the same way**. The **renal rSO2 falls about 25 points** and support has to be restored.'; } },
+          { id: 'urgent', label: 'Proceed with immediate embolization', short: 'Immediate embolization', verdict: 'right', mins: 30,
+            why: 'A baby that cannot wean from full support is showing end-organ strain that the Bicêtre snapshot of 13 does not capture. The NIRS moves the baby toward early intervention.',
+            fx: function (s, H) { s.flags.decision = 'urgent'; return 'The team arranges **immediate embolization** while the baby is stable on full support.'; },
             next: 'END' },
-          { id: 'postpone', label: 'Postpone embolization 3 to 5 months', short: 'Postpone', verdict: 'wrong', mins: 30, show: function (s, n) { return n.tried.length >= 2; },
-            why: 'The failed wean shows the baby cannot come off support, so postponing does not match what the NIRS showed.',
-            fx: function (s, H) { s.flags.decision = 'postponed'; return 'The team **postpones embolization** and continues full support.'; },
-            next: 'END' }
+          { id: 'postpone', label: 'Defer embolization 3 to 5 months', short: 'Defer 3 to 5 months', verdict: 'wrong', mins: 30, once: true,
+            why: 'The baby cannot come off support, so a long deferral does not match what the NIRS showed. Two days later the baby is worse.',
+            fx: function (s, H) { s.flags.decision = 'postponed'; return 'The team **defers embolization** and continues full support.'; },
+            next: 'D4c', cut: { add: 2880, fx: function (s, H, endT) { H.setAt(s, 'ren', endT - 300, [[300, 48]]); H.setAt(s, 'hr', endT - 300, [[300, 174]]); H.setAt(s, 'cer', endT - 300, [[300, 60]]); H.setAt(s, 'spo2b', endT - 300, [[300, 88]]); }, line: 'Scene cut 2 days later. The baby is still on full support, now needing more cardiac support, and the **renal rSO2 has drifted lower**.' } }
+        ]
+      },
+      D4c: {
+        heading: 'Two days later: reassessing', phase: 'Two days later', title: 'Two days later the Bicêtre score is 10. What do you do?',
+        body: function (s, H) { return 'Two days later the baby is **still on FiO2 100% and nitric oxide 20 ppm**, now with **worsening heart failure and kidney function**. The **Bicêtre score has fallen from 13 to 10**, which is now in the **earlier embolization range (8 to 12)**.'; },
+        rescue: { wrongs: 2, opt: 'urgent2', say: 'The team proceeds to embolization.' },
+        opts: [
+          { id: 'urgent2', label: 'Proceed with immediate embolization', short: 'Immediate embolization', verdict: 'right', mins: 30,
+            why: 'Both the score and the NIRS now point the same way. Embolization is no longer something the baby can wait for.',
+            fx: function (s, H) { s.flags.decision = 'urgent'; s.flags.lateEmb = true; return 'The team arranges **immediate embolization**, two days later than it could have been.'; },
+            next: 'END' },
+          { id: 'echo4', label: 'Repeat echocardiogram', short: 'Repeat echo', verdict: 'wrong', mins: 20, once: 'hide',
+            why: 'The echo shows what you already know about the heart and does not change the decision.',
+            fx: function () { return 'Echo: **worsening biventricular function**, as expected. The decision is unchanged.'; } },
+          { id: 'mri2', label: 'Get a brain MRI', short: 'Brain MRI', verdict: 'wrong', mins: 45, once: 'hide', show: function (s) { return !s.flags.mri; },
+            why: 'The MRI is informative, but the baby is already in the earlier embolization range and the next step does not depend on it.',
+            fx: function (s) { s.flags.mri = true; return 'Brain MRI: **dilated median prosencephalic vein of Markowski** and **diffuse restricted diffusion in the periventricular white matter and watershed areas**, consistent with ischemia.'; } }
         ]
       }
     },
     outcome: function (s) {
-      return 'Embolization planning follows as definitive treatment. The failed wean showed on NIRS before the vitals and moved the baby from the postpone band to the urgent band. Case complete.';
+      return 'Embolization follows as definitive treatment' + (s.flags.lateEmb ? ', after a 2-day delay' : '') + '. The failed wean showed on NIRS before the vitals, and moved the baby toward early intervention. Case complete.';
     },
     summaryRows: function (s, H) {
       return [
@@ -175,16 +183,12 @@
         ['Fluid overload', s.flags.overload ? 'Yes, after a bolus' : 'No'],
         ['Echo found the shunt', s.flags.ph ? 'Yes' : 'Not yet'],
         ['Wean pushed past the NIRS signal', s.flags.pushed ? 'Yes' : 'No'],
-        ['Embolization decision', s.flags.decision === 'urgent' ? 'Urgent' : s.flags.decision === 'postponed' ? 'Postponed' : 'Not yet']
+        ['Embolization decision', s.flags.decision === 'urgent' ? (s.flags.lateEmb ? 'Immediate, after a 2-day deferral' : 'Immediate') : s.flags.decision === 'postponed' ? 'Deferred' : 'Not yet']
       ];
     },
     debriefExtra: function (s) {
       if (!s.done) return '';
-      return '<div class="dx"><h4>Bicêtre neonatal evaluation score</h4><table class="tbl"><thead><tr><th>System</th><th>Before the wean</th><th>After the failed wean</th></tr></thead><tbody>' +
-        '<tr><td>Cardiac (max 5)</td><td>3</td><td>2</td></tr><tr><td>Cerebral (max 5)</td><td>5</td><td>5</td></tr><tr><td>Respiratory (max 5)</td><td>1</td><td>1</td></tr>' +
-        '<tr><td>Hepatic (max 3)</td><td>2</td><td>2</td></tr><tr><td>Renal (max 3)</td><td>2</td><td>1</td></tr>' +
-        '<tr class="tot"><td>Total</td><td>13 (postpone band, 13 to 21)</td><td>11 (urgent band, 8 to 12)</td></tr></tbody></table>' +
-        '<p>NIRS is not part of the validated score. The score is a snapshot; NIRS and the pre-post ductal split gave continuous evidence on whether the cardiac failure and renal perfusion were really stable. Component scores here are illustrative placeholders.</p></div>';
+      return '<div class="dx"><h4>Bicêtre neonatal evaluation score</h4><p>The score grades five organ systems: heart, brain, lungs, liver and kidneys. A <b>higher score</b> means the organs are coping better. <b>13 to 21</b> suggests embolization can be postponed to 3 to 5 months. <b>8 to 12</b> suggests earlier embolization. NIRS is not part of the validated score, but it showed continuous evidence that the baby could not tolerate a wean.</p></div>';
     }
   };
   var C = E.makeCase(def);

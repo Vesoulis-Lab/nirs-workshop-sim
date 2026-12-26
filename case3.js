@@ -9,17 +9,17 @@
     blurb: 'A 25-weeker with a positive blood culture and a MABP at the edge. The cerebral rSO2 leads the MABP down, and a bleed follows on every path.',
     level: 'Advanced', optional: false, hourAt0: HOUR0, startClock: [3, 0], clockWord: 'Hour of life', hasTruth: true, clockLabel: hourLabel,
     channels: [
-      { key: 'hr', label: 'Heart rate', short: 'HR', unit: 'beats/min', lo: 120, hi: 220, ticks: [150, 180, 200], color: '--c-hr' },
-      { key: 'spo2', label: 'SpO2', short: 'SpO2', unit: 'percent', lo: 80, hi: 100, ticks: [85, 95], thr: 90, color: '--c-spo2' },
+      { key: 'hr', label: 'Heart rate', short: 'HR', unit: 'beats/min', lo: 60, hi: 220, ticks: [80, 150, 200], color: '--c-hr' },
+      { key: 'spo2', label: 'SpO2', short: 'SpO2', unit: 'percent', lo: 60, hi: 100, ticks: [70, 85, 95], thr: 90, color: '--c-spo2' },
       { key: 'map', label: 'MABP', short: 'MABP', unit: 'mmHg', lo: 10, hi: 50, ticks: [15, 25, 35, 45], thr: 25, color: '--c-map' },
       { key: 'cer', label: 'Cerebral rSO2', short: 'cerebral rSO2', unit: 'percent', lo: 10, hi: 100, ticks: [25, 50, 75], thr: 63, color: '--c-cer', nirs: true },
       { key: 'ren', label: 'Renal rSO2', short: 'renal rSO2', unit: 'percent', lo: 10, hi: 100, ticks: [25, 50, 75], color: '--c-ren', nirs: true }
     ],
     teaching: [
-      'Premature infants often have impaired autoregulation, especially in the setting of sepsis. Cerebral rSO2 follows the MABP passively and potentially exposes the brain to dangerous swings in blood pressure.',
-      'A slow, controlled MABP rise is safer than a fast one: hypoperfusion followed by abrupt reperfusion sets up IVH.',
-      'The NIRS signature of IVH (an abrupt rise followed by a fall to a lower level) appeared while HR, MABP and SpO2 stayed silent.',
-      'Check before you treat. A CBC showed the platelets had fallen to 25, and transfusing blind would have been guessing. Platelets only change things when the count is really low.'
+      '**Poor perfusion in septic shock can be detected earlier using NIRS** than with conventional BP monitoring.',
+      '**NIRS helps you identify a problem and also assess your response.**',
+      '**Sick premature babies have more impaired autoregulation**, which increases the risk of IVH with hemodynamic instability.',
+      '**IVH can be identified through a characteristic pattern on NIRS.**'
     ]
   };
   var VIT = ['hr', 'spo2', 'map', 'cer', 'ren'];
@@ -43,7 +43,7 @@
           { id: 'norepi', label: 'Start norepinephrine and titrate slowly', short: 'Norepinephrine', verdict: 'right', mins: 60,
             why: 'Norepinephrine suits the vasodilated gram-negative sepsis picture, and a slow titration lifts the MABP gradually, avoiding the abrupt reperfusion that a bolus causes.',
             fx: function (s, H) { H.set(s, 'map', [[80, 33]]); H.set(s, 'cer', [[80, 70]]); H.set(s, 'ren', [[80, 64]]); H.set(s, 'hr', [[60, 170]]); s.flags.norepi = true; return '**The MABP climbs gradually to the low 30s mmHg** over the next hour or so. The cerebral rSO2 follows to about 70% and the renal rSO2 recovers.'; },
-            next: 'D2', cut: { to: CUT2, fx: function (s, H, endT) { var v0 = H.val(s, 'cer', endT - 45); H.setAt(s, 'cer', endT - 45, [[1, v0 + 16], [9, v0 + 13], [16, 51], [300, 48, 'lin']]); H.jag(s, 'cer', endT - 45, endT - 22, 4.5); }, line: 'Scene cut to hour 18. The MABP is in the low 30s on norepinephrine.' } },
+            next: 'D2', cut: { to: CUT2, fx: function (s, H, endT) { var v0 = H.val(s, 'cer', endT - 190); H.setAt(s, 'cer', endT - 190, [[1, v0 + 16], [119, v0 + 13], [132, 51], [300, 48, 'lin']]); H.jag(s, 'cer', endT - 190, endT - 55, 5); }, line: 'Scene cut to hour 18. The MABP is in the low 30s on norepinephrine.' } },
           { id: 'hydro', label: 'Give hydrocortisone', short: 'Hydrocortisone', verdict: 'wrong', mins: 30, once: true,
             why: 'Hydrocortisone acts too slowly here. The MABP keeps falling while you wait, which adds time in hypoperfusion.',
             fx: function () { return 'Nothing changes in the first hour. **The MABP keeps falling and the cerebral rSO2 keeps falling ahead of it.**'; } },
@@ -54,15 +54,15 @@
       },
       D2: {
         heading: 'Hour 18: cerebral rise then fall', phase: 'Hour 18: cerebral rise then fall', title: 'What do you do?',
-        body: function (s, H) { return 'The nurse calls you to say that the **cerebral NIRS abruptly jumped up and now has fallen to about 50**. **HR, MABP and SpO2 have not changed at all.**'; },
+        body: function (s, H) { return 'The nurse calls you to say that the **cerebral NIRS abruptly jumped up and now has fallen to about 50**. **HR, MABP, SpO2 and renal NIRS have not changed at all.**'; },
         rescue: { wrongs: 3, opt: 'us', say: 'The team gets the head ultrasound, but late.' },
         opts: [
           { id: 'sensor', label: 'Replace NIRS sensor to rule out artifact', short: 'New sensor', verdict: 'wrong', mins: 30, once: true,
             why: 'Replacing the sensor is a reasonable first thought, but a rise then a fall that persists with silent vitals is not artifact. The change stays, and recognition of the bleed is delayed.',
             fx: function (s) { s.flags.lateD2 = true; return 'Sensor replaced. Thirty minutes later the **cerebral rSO2 is unchanged**.'; } },
           { id: 'cbc', label: 'Check a CBC', short: 'CBC', verdict: 'wrong', mins: 15, once: 'hide',
-            why: 'The platelet count matters later, but they say nothing about what is happening in the brain right now.',
-            fx: function (s) { s.flags.cbc = true; return 'CBC: **platelets 45 \u00d710\u00b3/\u00b5L** and hemoglobin 10.5 g/dL. The cerebral trace is unchanged.'; } },
+            why: 'A CBC is reasonable in a septic preterm baby, but it says nothing about what is happening in the brain right now.',
+            fx: function (s) { s.flags.cbc = true; return 'CBC: **hemoglobin 10.5 g/dL, platelets 140 \u00d710\u00b3/\u00b5L**. The cerebral trace is unchanged.'; } },
           { id: 'gas', label: 'Check a blood gas', short: 'Gas', verdict: 'wrong', mins: 15, once: 'hide', why: 'The gas does not explain a rise then a fall in the cerebral rSO2.',
             fx: function () { return 'Blood gas: **pH 7.38, pCO2 53 mmHg, pO2 89 mmHg**. The cerebral trace is unchanged.'; } },
           { id: 'echo2', label: 'Order an echo', short: 'Echo', verdict: 'wrong', mins: 20, once: 'hide',
@@ -71,51 +71,49 @@
           { id: 'us', label: 'Bedside head ultrasound', short: 'Head US', verdict: 'right', mins: 20,
             why: 'The abrupt rise then fall with silent vitals is the NIRS signature of a bleed, and the ultrasound confirms it.',
             fx: function (s, H) {
-              var late = !!s.flags.lateD2 || s.n.tried.length >= 2, sc = score(s, H, late), g4 = sc >= 2;
-              s.flags.late = late; s.flags.grade = g4 ? 4 : 3; s.flags.sev = sc;
-              return 'Head ultrasound: ' + (g4 ? 'grade 4 intraventricular hemorrhage with periventricular infarction.' : 'grade 3 intraventricular hemorrhage.');
+              var late = !!s.flags.lateD2 || s.n.tried.length >= 2, sc = score(s, H, late);
+              s.flags.late = late; s.flags.sev = sc; s.flags.grade = 2;
+              return 'Head ultrasound: **grade 2 intraventricular hemorrhage**.';
             },
-            next: 'D3', cut: { to: CUT3, fx: function (s, H, endT) { H.swing(s, endT - 345, 4, 110); }, line: 'Scene cut about 6 hours later, to hour 26. The MABP has been swinging and the cerebral rSO2 follows every swing.' } },
+            next: 'D3', cut: { to: CUT3, fx: function (s, H, endT) { H.swing(s, endT - 345, 10, 150); for (var k = 0; k < 24; k++) { var at = endT - 120 + 15 * k; H.bump(s, 'cer', -28, 0.7, 1.6, at); H.bump(s, 'hr', -90, 0.5, 1.5, at); H.bump(s, 'spo2', -22, 0.6, 1.6, at); } }, line: 'Scene cut about 6 hours later, to hour 26. The MABP has been swinging widely and the cerebral rSO2 follows every swing.' } },
         ]
       },
       D3: {
-        heading: 'Hour 26: after the bleed', phase: 'Hour 26: after the bleed', title: 'The cerebral rSO2 follows every MABP swing. What now?',
-        body: function (s, H) { return 'The earlier ultrasound showed a **grade ' + s.flags.grade + ' IVH**. Several hours later the **MABP is swinging** and the **cerebral rSO2 follows each swing**. There is no recent CBC, and the baby has had E. coli sepsis.'; },
-        rescue: { wrongs: 3, opt: function (s) { return !s.flags.cbc3 ? 'cbc3' : 'plate'; }, say: 'The team steps in.' },
+        heading: 'Hour 26: events after the bleed', phase: 'Hour 26: events after the bleed', title: 'What do you do?',
+        body: function (s, H) { return 'The first head ultrasound showed a **grade 2 IVH**. Over the last 6 hours the **MABP has swung widely** and the **cerebral rSO2 follows every swing**. For the last 2 hours there have been **events every 15 minutes: the cerebral rSO2 drops, the heart rate falls to about 80 and the SpO2 falls into the 70s, each lasting about 2 minutes**.'; },
+        rescue: { wrongs: 3, opt: 'hus2', say: 'The team repeats the head ultrasound.' },
         opts: [
-          { id: 'cbc3', key: 'cbc3', label: 'Check a CBC', short: 'CBC', verdict: 'right', mins: 15, once: 'hide', show: function (s) { return !s.flags.cbc3; },
-            why: 'A fresh CBC is needed before any transfusion. It shows the platelets have fallen to 25.',
-            fx: function (s) { s.flags.cbc3 = true; return 'CBC: **platelets 25 \u00d710\u00b3/\u00b5L** and hemoglobin 10.5 g/dL.'; } },
-          { id: 'plate', label: 'Transfuse platelets', short: 'Platelets', verdict: 'right', mins: 20, once: 'hide', show: function (s) { return !!s.flags.cbc3; },
-            why: 'With platelets down at 25 and a fresh bleed, platelets are worth giving to limit extension. At a higher count they would not be.',
-            fx: function (s, H) { s.flags.platelets = true; return 'Platelets are transfused. The traces do not change, but **the risk of extension falls**.'; }, next: 'END' },
-          { id: 'rbc', label: 'Transfuse red cells', short: 'Red cells', verdict: 'wrong', mins: 30, once: true, show: function (s) { return !!s.flags.cbc3; },
-            why: 'Hemoglobin is 10.5 g/dL, so red cells give only a small lift and do nothing for the platelet count.',
-            fx: function (s, H) { H.off(s, 'map', 3, 15); H.off(s, 'cer', 2, 15); return 'The MABP is up about 3 mmHg and the cerebral rSO2 up about 2 points. **The platelet count is unchanged.**'; } },
           { id: 'gas3', label: 'Check a blood gas', short: 'Gas', verdict: 'wrong', mins: 15, once: 'hide',
-            why: 'The gas does not explain the MABP swings or tell you what to give.',
-            fx: function () { return 'Blood gas: **pH 7.38, pCO2 53 mmHg, pO2 89 mmHg**. The swings continue.'; } },
-          { id: 'echo3', label: 'Order an echo', short: 'Echo', verdict: 'wrong', mins: 20, once: 'hide',
-            why: 'The echo shows the PDA you already know about and does not guide a transfusion decision.',
-            fx: function () { return 'Echo: **only shows a PDA**. The swings continue.'; } },
+            why: 'The gas does not explain the events or the cerebral swings.',
+            fx: function () { return 'Blood gas: **pH 7.38, pCO2 53 mmHg, pO2 89 mmHg**. The events continue.'; } },
+          { id: 'ett', label: 'Check endotracheal tube position on X-ray', short: 'Tube X-ray', verdict: 'wrong', mins: 20, once: 'hide',
+            why: 'A tube problem would not cause cerebral desaturations with heart rate drops every 15 minutes, and the tube is fine.',
+            fx: function () { return 'Chest X-ray: **endotracheal tube in good position**. The events continue.'; } },
+          { id: 'aeeg', label: 'Place an aEEG', short: 'aEEG', verdict: 'wrong', mins: 30, once: 'hide',
+            why: 'The aEEG confirms the events are seizures, but it does not show the high-grade bleed that is developing behind them.',
+            fx: function (s) { s.flags.aeeg = true; return 'aEEG: **seizures, matching each event**. The cause of the seizures is not yet clear.'; } },
+          { id: 'hus2', label: 'Repeat the head ultrasound', short: 'Repeat head US', verdict: 'right', mins: 20,
+            why: 'Seizures with this pattern in a baby with a known IVH point to extension of the bleed, and the repeat ultrasound shows it.',
+            fx: function (s, H) { s.flags.grade = s.flags.sev >= 2 ? 4 : 3; return 'Head ultrasound: the **IVH has extended to grade ' + s.flags.grade + '**' + (s.flags.grade === 4 ? ' with periventricular hemorrhagic infarction' : '') + '.'; },
+            next: 'END' },
           { id: 'observe', label: 'Observe for 30 minutes', short: 'Observe', verdict: 'wrong', mins: 30,
-            why: 'The swings continue and the cerebral rSO2 dips with every MABP dip, and the platelet count stays unknown.', fx: function () { return '**The MABP swings continue** and the cerebral rSO2 dips with each one.'; } }
+            why: 'The events keep coming every 15 minutes while the bleed extends.', fx: function () { return '**The events continue every 15 minutes** and the MABP swings continue.'; } }
         ]
       }
     },
-    outcome: function (s, H) { return 'Final result: grade ' + s.flags.grade + ' IVH' + (s.flags.grade === 4 ? ' with periventricular infarction' : '') + '. The cerebral rSO2 changed before the MABP and the bleed appeared on NIRS while HR, MABP and SpO2 stayed silent. Case complete.'; },
+    outcome: function (s, H) { return 'Final result: the IVH extended from grade 2 to grade ' + s.flags.grade + (s.flags.grade === 4 ? ' with periventricular hemorrhagic infarction' : '') + '. The cerebral rSO2 changed before the MABP and the bleed appeared on NIRS while HR, MABP and SpO2 stayed silent. Case complete.'; },
     summaryRows: function (s, H) {
       return [
         ['Case clock', hourLabel(s.endT != null ? s.endT : s.t)],
         ['MABP below 25', Math.round(H.minutesBelow(s, 'map', 25)) + ' min'],
         ['Rapid reperfusion (bolus)', s.flags.rapid ? 'Yes' : 'No'],
-        ['Bleed recognized', s.flags.us || s.flags.grade ? (s.flags.late ? 'Late' : 'Early') : 'Not yet'],
-        ['IVH on the outcome slide', s.flags.grade ? 'Grade ' + s.flags.grade + (s.flags.grade === 4 ? ' with periventricular infarction' : '') : 'Not yet']
+        ['First head ultrasound', s.flags.grade ? 'Grade 2 (' + (s.flags.late ? 'late' : 'early') + ')' : 'Not yet'],
+        ['IVH on the repeat ultrasound', s.done ? 'Grade ' + s.flags.grade : 'Not yet']
       ];
     },
     debriefExtra: function (s) {
       if (!s.flags.grade) return '';
-      return '<p class="dx">Severity rule used here: add one for a rapid reperfusion, one for 30 or more minutes below the MABP line, and one for late recognition. A total of 0 to 1 gives grade 3; 2 to 3 gives grade 4 with periventricular infarction. This room scored ' + s.flags.sev + '.</p>';
+      return '<p class="dx">Severity rule used here, for the extension of the grade 2 bleed: add one for a rapid reperfusion, one for 30 or more minutes below the MABP line, and one for late recognition. A total of 0 to 1 gives grade 3; 2 to 3 gives grade 4 with periventricular hemorrhagic infarction. This room scored ' + s.flags.sev + '.</p>';
     }
   };
   var C = E.makeCase(def);

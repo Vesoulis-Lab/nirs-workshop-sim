@@ -30,9 +30,9 @@
       { key: 'ren', label: 'Renal rSO2', short: 'renal rSO2', unit: 'percent', lo: 10, hi: 100, ticks: [25, 50, 75], color: '--c-ren', nirs: true, needs: 'ren' }
     ],
     teaching: [
-      'Anemia lowers both the cerebral and renal channels; hypocarbia lowers only the cerebral one. A low renal channel together with a lower cerebral channel points to two causes.',
+      '**Anemia lowers both the cerebral and renal channels; hypocarbia lowers only the cerebral one.** A low renal channel together with a lower cerebral channel points to **two causes**.',
       'Each fix is only partial, and the order in which you do them changes what you see along the way.',
-      'The conventional vitals never changed. Without NIRS this baby looked fine the whole time.'
+      '**The conventional vitals never changed.** Without NIRS this baby looked fine the whole time.'
     ]
   };
 

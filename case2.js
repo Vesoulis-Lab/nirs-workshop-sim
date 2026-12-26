@@ -17,10 +17,9 @@
       { key: 'ren', label: 'Renal rSO2', short: 'renal rSO2', unit: 'percent', lo: 10, hi: 100, ticks: [25, 50, 75], color: '--c-ren', nirs: true }
     ],
     teaching: [
-      'A flat, high cerebral rSO2 on cooling is not reassuring on its own. Here it hid evolving AKI: the kidneys were under-perfused because both ventricles were failing.',
-      'Renal rSO2 fell before urine output or creatinine moved, flagging the evolving AKI. Low-dose epinephrine treated the cause; fluid and dopamine did not.',
-      'Seizures show on NIRS as repeated dip-and-rebound events in the cerebral channel, often with subtle heart rate dips, while MABP, SpO2 and renal rSO2 stay flat. EEG confirms them.',
-      'Not every NIRS change needs a test or a treatment. The slow fall in cerebral rSO2 during rewarming is expected, and extra tests only add cost.'
+      'The flat, high cerebral rSO2 on cooling was **falsely reassuring**. It represented limited cerebral oxygen extraction and hid the heart failure. The **renal NIRS signal provided the real story**: worsening AKI due to poor perfusion.',
+      'Seizures can appear on NIRS as **repeated dip-and-rebound events** in the cerebral channel associated with subtle heart rate dips. Other signals such as MABP, SpO2 and renal rSO2 often remain unchanged during seizures. **EEG confirms the seizures.**',
+      '**Not every NIRS change needs a test or a treatment.** The slow fall in cerebral rSO2 during rewarming is expected and reflects increased cerebral metabolic demand, not pathology.'
     ]
   };
 
@@ -32,7 +31,7 @@
   }
   function cut3(s, H, endT) {
     s.hideBefore = null;
-    H.setAt(s, 'cer', endT - 360, [[360, 78], [540, 70]]);
+    H.setAt(s, 'cer', endT - 360, [[360, 80], [540, 75]]);
     H.setAt(s, 'ren', endT - 360, [[360, 50]]);
   }
   function tried2(s, n) { return n.tried.length >= 2; }
@@ -49,8 +48,8 @@
         body: function (s, H) { return '38 weeks, 3.6 kg, cord pH 6.9, base deficit 18, **moderate to severe encephalopathy**, **cooling started at 3.5 hours of life**, **now 20 hours old**. The nurse reports **soft blood pressures** and a **urine output of 0.1 mL/kg/h**. Heart rate has been in the 90s, consistent with cooling. Over the last hours the **renal rSO2 has been trending down** and the cerebral rSO2 has been flat.'; },
         rescue: { wrongs: 3, opt: 'echo', say: 'The fellow orders an echo.' },
         opts: [
-          { id: 'echo', label: 'Order an echo', short: 'Echo', verdict: 'right', mins: 20, why: 'The echo finds the cause: poor function of both ventricles.',
-            fx: function (s) { s.flags.echo = true; return 'Echo: **poor function of both ventricles**.'; }, next: 'N1b' },
+          { id: 'echo', label: 'Order an echo', short: 'Echo', verdict: 'right', mins: 20, why: 'The echo finds the cause: biventricular failure.',
+            fx: function (s) { s.flags.echo = true; return 'Echo shows **biventricular failure**.'; }, next: 'N1b' },
           { id: 'bolus', label: 'Give a fluid bolus', short: 'Bolus', verdict: 'wrong', mins: 30, once: true,
             why: 'Volume does not fix failing ventricles. MABP and the NIRS values rise briefly and then fall back, and fluid causes pulmonary edema in heart failure.',
             fx: function (s, H) { H.bump(s, 'map', 5, 8, 45); H.bump(s, 'cer', 2, 8, 45); H.bump(s, 'ren', 3, 8, 45); H.off(s, 'spo2', -5, 30); s.flags.overload = true; return '**MABP rises about 5 mmHg** and both rSO2 values rise slightly for roughly 45 minutes, then settle back. **SpO2 drifts down to about 91%** and the chest X-ray shows **pulmonary edema**.'; } },
@@ -66,8 +65,8 @@
         ]
       },
       N1b: {
-        heading: 'Hour 20: echo shows biventricular dysfunction', phase: 'Hour 20: soft blood pressures', title: 'The echo shows poor function of both ventricles. What now?',
-        body: function (s, H) { return '**Both ventricles are poorly contractile.**'; },
+        heading: 'Hour 20: echo shows biventricular dysfunction', phase: 'Hour 20: soft blood pressures', title: 'The echo shows biventricular failure. What now?',
+        body: function (s, H) { return '**Echo shows biventricular failure.**'; },
         opts: [
           { id: 'epi', label: 'Start low-dose epinephrine', short: 'Epinephrine', verdict: 'right', mins: 60,
             why: 'Low-dose epinephrine supports both ventricles, so output and renal perfusion recover.',
@@ -85,7 +84,7 @@
       },
       D2: {
         heading: 'Hour 45: the cerebral NIRS keeps dropping', phase: 'Hour 45: the cerebral NIRS keeps dropping', title: 'What do we do next?',
-        body: function (s, H) { return 'It is now hour 45. Video EEG was stopped after 24 hours without seizures.' + (s.flags.overload ? ' **Oxygen need has stayed higher** since the earlier fluid bolus and pulmonary edema.' : '') + ' The nurse tells you that the **cerebral NIRS keeps dropping**.'; },
+        body: function (s, H) { return 'It is now hour 45. Video EEG was stopped after 24 hours without seizures.' + (s.flags.overload ? ' **Oxygen need has stayed higher** since the earlier fluid bolus and pulmonary edema.' : '') + ' The nurse tells you the baby **keeps having small heart rate drops with big cerebral NIRS drops**.'; },
         rescue: { wrongs: 3, opt: function (s) { return s.flags.eeg ? 'pheno' : 'eeg'; }, say: 'The team steps in.' },
         opts: [
           { id: 'gas', label: 'Check a blood gas', short: 'Gas', verdict: 'wrong', mins: 15, why: 'The gas does not explain a cerebral rSO2 that keeps dropping in repeated events.', fx: function () { return 'Blood gas: **pH 7.34, pCO2 41 mmHg**. The cerebral trace is unchanged.'; } },
@@ -111,7 +110,7 @@
           { id: 'lytes3', label: 'Check electrolytes', short: 'Lytes', verdict: 'wrong', mins: 30, why: 'The electrolytes do not explain a slow fall that matches rewarming.', fx: function () { return 'Electrolytes: **sodium 140 mmol/L, calcium 1.2 mmol/L (ionized), glucose 80 mg/dL**. The cerebral rSO2 keeps drifting down.'; } },
           { id: 'eeg3', label: 'Repeat the EEG', short: 'EEG', verdict: 'wrong', mins: 30, why: 'The seizures were treated and the drift is slow, not episodic, so another EEG adds cost without changing management.', fx: function () { return 'EEG: **no electrographic seizures**. The cerebral rSO2 keeps drifting down.'; } },
           { id: 'observe', label: 'Do nothing', short: 'Do nothing', verdict: 'right', mins: 60, why: 'The slow fall is the expected response to rewarming, and the trace ends in the same place whether or not tests are sent.',
-            fx: function () { return 'Over the next hour the cerebral rSO2 **keeps drifting toward about 70%**, the expected level as metabolic demand returns.'; }, next: 'END' }
+            fx: function () { return 'As rewarming continues, the cerebral rSO2 **stabilizes at 75%**.'; }, next: 'END' }
         ]
       }
     },

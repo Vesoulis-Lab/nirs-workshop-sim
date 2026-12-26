@@ -71,6 +71,8 @@ button{font:inherit}
 .clockcard .hub{fill:var(--accent)}
 .clockcard .dig{font-family:var(--mono);font-size:20px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.1}
 .clockcard .el{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dbf li b,.dbf .why b:not(:first-child),.dbf .card p b{font-weight:700;background:color-mix(in srgb,var(--stem) 20%,transparent);border-radius:3px;padding:0 2px}
+.dbf .why{line-height:1.5}
 .intro .hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .intro h1{margin:0;font-size:30px}
 .intro .sub{color:var(--muted);font-size:18px;margin:0}
@@ -163,7 +165,7 @@ button{font:inherit}
 .pth .m{font-family:var(--mono);font-size:12px;color:var(--muted)}
 .pth .ok{color:var(--ok)} .pth .warn{color:var(--warn)} .pth .assist{color:var(--muted)}
 .why{border-left:3px solid var(--warn);padding:6px 12px;margin:8px 0;background:var(--panel-2);border-radius:0 6px 6px 0}
-.why b{display:block}
+.why>b:first-child{display:block}
 .why .m{font-family:var(--mono);font-size:12px;color:var(--muted)}
 .dx h4{margin:0 0 6px;font-size:16px}
 .tbl{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}
@@ -190,7 +192,7 @@ button{font:inherit}
     <div class="tags"><span class="tag">Pick an option with the mouse or keys 1 to 9</span><span class="tag">U undo</span><span class="tag">R restart</span><span class="tag">D debrief</span><span class="tag">B back to cases</span><span class="tag">L light or dark</span><button class="btn themebtn" type="button" data-theme-toggle>Light mode</button></div>
   </header>
   <div class="grid" id="grid"></div>
-  <footer class="foot"><span id="build">Build 2026-12-26 08:28 CT</span><span>Cases link directly: #case1 to #case5</span></footer>
+  <footer class="foot"><span id="build">Build 2026-12-26 14:42 CT</span><span>Cases link directly: #case1 to #case5</span></footer>
 </section>
 
 <div class="app" id="player" hidden>

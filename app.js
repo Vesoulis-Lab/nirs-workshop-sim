@@ -103,6 +103,7 @@
     var g = canvas.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
     return { g: g, w: w, h: h };
   }
+  function winFor(s, tEnd) { return s.hideBefore != null ? Math.max(120, Math.min(360, tEnd - s.hideBefore + 20)) : 360; }
   function tickLabel(tm) {
     var m = cur.C.meta;
     if (m.hourAt0 != null) return 'h ' + Math.round(m.hourAt0 + tm / 60);
@@ -110,7 +111,7 @@
   }
   function drawChannel(row, ch, s, sr, tEnd, lastIdx) {
     var cv = row.querySelector('canvas'), c = setup(cv), g = c.g, w = c.w, h = c.h, C = cur.C;
-    var t0 = tEnd - WIN, padT = 8, padB = 8, padL = 4, padR = 52;
+    var WIN = winFor(s, tEnd), t0 = tEnd - WIN, padT = 8, padB = 8, padL = 4, padR = 52;
     var X = function (t) { return padL + (t - t0) / WIN * (w - padL - padR); };
     var Y = function (v) { var y = padT + (1 - (v - ch.lo) / (ch.hi - ch.lo)) * (h - padT - padB); return Math.max(padT - 2, Math.min(h - padB + 2, y)); };
     var line = css('--line'), muted = css('--muted'), col = css(ch.color), text = css('--text');
@@ -131,7 +132,7 @@
     var avail = C.hasSensor(s, ch.key);
     if (ch.thr != null && avail) {
       var ty = Y(ch.thr); g.strokeStyle = text; g.globalAlpha = 0.75; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(padL, ty); g.lineTo(w - padR, ty); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
-      g.fillStyle = text; g.textAlign = 'left'; g.font = '600 15px ' + css('--mono'); g.fillText(String(ch.thr), w - padR + 8, ty); g.font = '15px ' + css('--mono');
+
     }
     var plotW = 1.6;
     function plot(arr, dashed) {
@@ -159,7 +160,7 @@
   }
   function drawAxis(s, tEnd) {
     var cv = $('axiscv').querySelector('canvas'), c = setup(cv), g = c.g, w = c.w;
-    var t0 = tEnd - WIN, padL = 4, padR = 52, muted = css('--muted'), text = css('--text');
+    var WIN = winFor(s, tEnd), t0 = tEnd - WIN, padL = 4, padR = 52, muted = css('--muted'), text = css('--text');
     var X = function (t) { return padL + (t - t0) / WIN * (w - padL - padR); };
     g.font = '15px ' + css('--mono'); g.textBaseline = 'top'; g.textAlign = 'center';
     for (var tm = Math.ceil(t0 / 60) * 60; tm <= tEnd; tm += 60) {
@@ -272,9 +273,9 @@
     var s = state(), C = cur.C, d = C.debrief(s), m = d.summary, h = '';
     var rate = m.votes ? Math.round(m.observe / m.votes * 100) : 0;
     h += '<div class="dbf"><div class="hd"><h1>Debrief: ' + esc(C.meta.title) + '</h1><button class="btn" type="button" id="dclose">Close (Esc)</button></div>';
-    h += '<div class="card"><h3>Key points</h3><ul>' + d.teaching.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+    h += '<div class="card"><h3>Key points</h3><ul>' + d.teaching.map(function (t) { return '<li>' + md(t) + '</li>'; }).join('') + '</ul></div>';
     h += '<div class="card"><h3>Why the wrong selections were wrong</h3>' + (d.wrongPicked.length ? d.wrongPicked.map(function (w) {
-      return '<div class="why"><b>' + esc(w.label) + '</b>' + esc(w.why) + '' + (w.node ? '<div class="m">at: ' + esc(w.node) + '</div>' : '') + '</div>';
+      return '<div class="why"><b>' + esc(w.label) + '</b>' + md(w.why) + '' + (w.node ? '<div class="m">at: ' + esc(w.node) + '</div>' : '') + '</div>';
     }).join('') : '<p>' + (d.path.length ? 'Every choice was on the best path.' : 'Nothing to review yet.') + '</p>') + '</div>';
     function pitem(p) {
       var k = vcls(p.verdict);
@@ -287,11 +288,10 @@
     else if (groups.length === 1 && !groups[0].name) h += '<ul class="pth">' + groups[0].items.map(pitem).join('') + '</ul>';
     else groups.forEach(function (g) { h += '<div class="pphase">' + esc(g.name) + '</div><ul class="pth nest">' + g.items.map(pitem).join('') + '</ul>'; });
     h += '</div>';
-    h += '<div class="card"><h3>Where the room got to</h3><p>' + m.votes + ' decisions' + (s.done ? ', case complete' : ', case still in progress') + '. Observe was chosen at ' + m.observe + ' of ' + m.votes + ' decisions (' + rate + '%); in BOx-II, clinicians intervened in 20 of 229 desaturation events (8.7%).</p></div>';
     if (d.extra) h += '<div class="card">' + d.extra + '</div>';
     h += '<div><button class="btn" type="button" id="dmore" aria-expanded="false">Show the wrong options the room did not pick</button></div>';
     h += '<div class="card" id="dnot" hidden><h3>Wrong options the room did not pick</h3>' + (d.notPicked.length ? d.notPicked.map(function (w) {
-      return '<div class="why"><b>' + esc(w.label) + '</b>' + esc(w.why) + (w.node ? '<div class="m">' + esc(w.node) + '</div>' : '') + '</div>';
+      return '<div class="why"><b>' + esc(w.label) + '</b>' + md(w.why) + (w.node ? '<div class="m">' + esc(w.node) + '</div>' : '') + '</div>';
     }).join('') : '<p>None. The room picked or was shown every wrong option.</p>') + '</div></div>';
     var ov = $('debrief'); ov.innerHTML = h; ov.hidden = false; ov.scrollTop = 0;
     $('dclose').addEventListener('click', closeDebrief); $('dclose').focus();
