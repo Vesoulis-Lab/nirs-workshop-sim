@@ -10,12 +10,20 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0d1118; --panel:#141a24; --panel-2:#1a2230; --line:#263042;
+  --bg:#0d1118; --panel:#141a24; --panel-2:#1a2230; --line:#263042; --hover:#171f2c; --opt-hover:#1d2a3f;
+  --pri:#1e3a5f; --pri-line:#2c5a93; --overlay:#0d1118; --dim:rgba(13,17,24,.78); --focus:#338ced; --stem:#e3b341;
   --text:#e8edf5; --muted:#9aa6b8; --accent:#338ced; --ok:#3fb950; --warn:#e3b341;
   --c-hr:#0aac23; --c-spo2:#338ced; --c-map:#eb6263; --c-cer:#9887ef; --c-ren:#e76624;
   --display:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
   color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#eef1f6; --panel:#ffffff; --panel-2:#f2f5fa; --line:#c9d2e0; --hover:#f4f8fd; --opt-hover:#e6f0fc;
+  --pri:#dbeafe; --pri-line:#7fb0ee; --overlay:#eef1f6; --dim:rgba(255,255,255,.8); --focus:#1f6fd1; --stem:#9a6a00;
+  --text:#16202e; --muted:#546275; --accent:#1f6fd1; --ok:#1a7f37; --warn:#9a6a00;
+  --c-hr:#12781f; --c-spo2:#1f6fd1; --c-map:#c93a3b; --c-cer:#6a4fd0; --c-ren:#b8500f;
+  color-scheme:light;
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 html,body{height:100%;margin:0}
@@ -30,8 +38,8 @@ button{font:inherit}
 .tag{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:2px 8px;white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
 .case{display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;color:var(--text);text-align:left;cursor:pointer;text-decoration:none}
-.case:hover{border-color:var(--accent);background:#171f2c}
-.case:focus-visible,.btn:focus-visible,.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.case:hover{border-color:var(--accent);background:var(--hover)}
+.case:focus-visible,.btn:focus-visible,.opt:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .case .num{font-family:var(--mono);font-size:13px;color:var(--muted)}
 .case h2{margin:0;font-size:20px;font-weight:600;text-wrap:balance}
 .case .sub{color:var(--muted);font-size:15px}
@@ -50,7 +58,7 @@ button{font:inherit}
 .btn{font:inherit;font-size:14px;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
 .btn:hover:not([disabled]){border-color:var(--accent)}
 .btn[disabled]{opacity:.4;cursor:not-allowed}
-.btn.pri{background:#1e3a5f;border-color:#2c5a93}
+.btn.pri{background:var(--pri);border-color:var(--pri-line)}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;min-height:0}
 .stage{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;min-height:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
@@ -81,9 +89,12 @@ button{font:inherit}
 .card h2{margin:0 0 6px;font-size:20px;font-weight:600;text-wrap:balance}
 .card p{margin:0}
 .card .meta{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:8px}
+#decision{border:2px solid var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+#decision b{font-weight:700;color:var(--text);background:color-mix(in srgb,var(--stem) 20%,transparent);border-radius:3px;padding:0 2px}
+.banner .txt b{font-weight:700}
 .opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.opt{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
-.opt:hover:not([disabled]){border-color:var(--accent);background:#1d2a3f}
+.opt{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--text);background:var(--panel-2);border:1.5px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:8px;padding:10px 12px;cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--accent);background:var(--opt-hover)}
 .opt .k{font-family:var(--mono);font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:4px;text-align:center;padding:1px 0}
 .opt .l{font-size:16px}
 .opt .t{font-family:var(--mono);font-size:12px;color:var(--muted)}
@@ -100,8 +111,22 @@ button{font:inherit}
 .log b{color:var(--text);font-weight:500}
 .log .g{color:var(--warn)} .log .r{color:var(--ok)}
 .hdr{font-size:13px;color:var(--muted);margin:0 0 8px;font-weight:500}
+.mwrap{position:relative;min-height:0;display:grid}
+.mwrap .monitor{min-width:0}
+.lapse{position:absolute;inset:0;border-radius:8px;background:var(--dim);backdrop-filter:blur(2px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:5;text-align:center}
+.lapse .lw{font-size:15px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+.lapse .ld{font-size:44px;font-weight:600}
+.lapse .lc{font-family:var(--mono);font-size:22px;color:var(--text);font-variant-numeric:tabular-nums}
+.lapse .lbar{width:min(420px,60%);height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.lapse .lbar i{display:block;height:100%;width:0;background:var(--accent)}
+.fadein{animation:fadein .6s ease-out}
+@keyframes fadein{from{opacity:.25}to{opacity:1}}
+.themebtn{min-width:96px}
+.pphase{margin:14px 0 4px;font-weight:600;font-size:15px;color:var(--muted);font-family:var(--mono)}
+.pphase:first-of-type{margin-top:4px}
+.pth.nest{padding-left:14px!important;border-left:2px solid var(--line)}
 /* ---------- debrief ---------- */
-.overlay{position:fixed;inset:0;background:rgba(5,8,12,.985);z-index:20;overflow-y:auto;padding:28px 20px}
+.overlay{position:fixed;inset:0;background:var(--overlay);z-index:20;overflow-y:auto;padding:28px 20px}
 .dbf{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 .dbf .hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .dbf h1{margin:0;font-size:26px;font-weight:600}
@@ -138,10 +163,10 @@ button{font:inherit}
   <header>
     <h1>Seeing Beyond the Surface: NIRS case simulator</h1>
     <p class="lead">Presenter-screen mockup for the INBBC 2027 workshop. Pick a case, click through the choices, and open the debrief when you are done. All numbers are placeholders and nothing here is real patient data.</p>
-    <div class="tags"><span class="tag">Pick an option with the mouse or keys 1 to 9</span><span class="tag">U undo</span><span class="tag">R restart</span><span class="tag">D debrief</span><span class="tag">B back to cases</span></div>
+    <div class="tags"><span class="tag">Pick an option with the mouse or keys 1 to 9</span><span class="tag">U undo</span><span class="tag">R restart</span><span class="tag">D debrief</span><span class="tag">B back to cases</span><span class="tag">L light or dark</span><button class="btn themebtn" type="button" data-theme-toggle>Light mode</button></div>
   </header>
   <div class="grid" id="grid"></div>
-  <footer class="foot"><span id="build">Build 2026-12-25 20:55 CT</span><span>Cases link directly: #case1 to #case5</span></footer>
+  <footer class="foot"><span id="build">Build 2026-12-25 21:53 CT</span><span>Cases link directly: #case1 to #case5</span></footer>
 </section>
 
 <div class="app" id="player" hidden>
@@ -154,12 +179,14 @@ button{font:inherit}
       <span>Votes <b id="votes">0</b></span>
       <span>Room time (est.) <b id="est">0 min</b></span>
     </div>
+    <button class="btn themebtn" type="button" data-theme-toggle>Light mode</button>
     <button class="btn pri" id="debriefbtn" type="button">Launch debrief</button>
   </header>
   <div class="main">
     <div class="stage">
       <section class="card banner empty" id="result" aria-live="polite"></section>
-      <section class="monitor" id="monitor" aria-label="Simulated bedside monitor"></section>
+      <div class="mwrap"><section class="monitor" id="monitor" aria-label="Simulated bedside monitor"></section>
+        <div class="lapse" id="lapse" hidden aria-live="polite"><div class="lw">Time passes</div><div class="ld" id="ldelta"></div><div class="lc" id="lclock"></div><div class="lbar"><i id="lfill"></i></div></div></div>
     </div>
     <aside class="side">
       <div class="card" id="decision"></div>
@@ -171,7 +198,6 @@ button{font:inherit}
           <label class="sw-toggle"><input type="checkbox" id="truth"> Show hidden physiology</label>
         </div>
       </div>
-      <div class="card"><p class="hdr">Path so far</p><ul class="log" id="log"></ul></div>
     </aside>
   </div>
 </div>

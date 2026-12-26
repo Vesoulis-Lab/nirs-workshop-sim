@@ -283,7 +283,7 @@
         });
       });
       return {
-        path: s.log.map(function (e, i) { return { n: i + 1, label: e.label, verdict: e.verdict, why: e.why, mins: e.mins }; }),
+        path: s.log.map(function (e, i) { return { n: i + 1, label: e.label, verdict: e.verdict, why: e.why, mins: e.mins, phase: (def.nodes[e.node].phase || def.nodes[e.node].heading) }; }),
         wrongPicked: wrong, notPicked: not, teaching: def.meta.teaching, extra: def.debriefExtra ? def.debriefExtra(s, H) : '', summary: C.summary(s)
       };
     };

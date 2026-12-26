@@ -152,12 +152,11 @@
     function opt(id, label, hint) { p.options.push({ id: id, label: label, hint: hint || '', used: false }); }
     if (st === 'done') { p.title = 'Case complete'; return p; }
     var v = currentValues(s);
-    var vit = 'HR ' + Math.round(v.hr) + ', SpO2 ' + Math.round(v.spo2) + '%, MABP ' + Math.round(v.map) + '.';
     if (st === 'nirs') {
       p.title = 'Add NIRS?';
       p.body = s.t === 0 && s.votes === 0
-        ? '28 weeks, 1.1 kg, day 3, ventilated. ' + vit + ' The bedside nurse says: "She just looks different to me."'
-        : 'Still only conventional vitals on the screen. ' + vit;
+        ? '28 weeks, 1.1 kg, day 3, ventilated. The bedside nurse says: **"She just looks different to me."** The conventional vitals are on the screen.'
+        : 'Still only the **conventional vitals** on the screen.';
       opt('place_both', 'Place cerebral and renal NIRS');
       opt('place_cerebral', 'Place cerebral NIRS only');
       opt('labs_first', 'Send a blood gas and CBC');
@@ -166,11 +165,11 @@
     }
     var known = [];
     if (s.gas) known.push('PaCO2 28 mmHg (low)');
-    if (s.cbc) known.push('Hct 28% (low)');
-    var nirsTxt = s.nirs === 'both' ? ' Cerebral rSO2 ' + Math.round(v.cer) + '%, renal rSO2 ' + Math.round(v.ren) + '%.'
-      : s.nirs === 'cerebral' ? ' Cerebral rSO2 ' + Math.round(v.cer) + '%.' : ' No NIRS on.';
+    if (s.cbc) known.push('hemoglobin 9.3 g/dL (low)');
+    var nirsTxt = s.nirs === 'both' ? 'The **cerebral rSO2 is low** and the renal rSO2 is only mildly low.'
+      : s.nirs === 'cerebral' ? 'The **cerebral rSO2 is low**.' : 'No NIRS on.';
     var labTxt = known.length ? ' Known: ' + known.join('; ') + '.' : '';
-    p.body = vit + nirsTxt + labTxt;
+    p.body = nirsTxt + labTxt;
     if (st === 'workup') {
       p.title = 'What do you do about the low rSO2?';
       opt('gas', 'Send a blood gas');
@@ -204,7 +203,7 @@
         break;
       case 'labs_first':
         s.gas = true; s.cbc = true; s.labsFirst = true; dur = 15; label = 'Gas and CBC sent';
-        text = 'Results: PaCO2 28 mmHg (low), Hct 28% (low). There is no NIRS on, so you cannot see what the brain or kidney are doing, or whether treatment is working.';
+        text = 'Results: PaCO2 28 mmHg (low), hemoglobin 9.3 g/dL (low). There is no NIRS on, so you cannot see what the brain or kidney are doing, or whether treatment is working.';
         break;
       case 'gas':
         s.gas = true; dur = 15; label = 'Blood gas sent';
@@ -212,7 +211,7 @@
         break;
       case 'cbc':
         s.cbc = true; dur = 15; label = 'CBC sent';
-        text = 'CBC: Hct 28%, which is low for day 3.';
+        text = 'CBC: hemoglobin 9.3 g/dL, which is low for day 3.';
         break;
       case 'fio2':
         s.fio2Used = true; s.ev.fio2 = start; dur = 30; label = 'FiO2 increased';
@@ -254,7 +253,7 @@
       s.gas = true; s.cbc = true;
       s.t = Math.min(T_MAX, s.t + 15);
       s.log.push({ t: startAuto, id: 'auto_labs', label: 'Team sent gas and CBC' });
-      text += ' The fellow steps in and sends a blood gas and CBC: PaCO2 28 mmHg (low), Hct 28% (low).';
+      text += ' The fellow steps in and sends a blood gas and CBC: PaCO2 28 mmHg (low), hemoglobin 9.3 g/dL (low).';
       s.wrongStage = 0; s.observeStage = 0;
     }
     if (s.fixedVent && s.fixedHb) {

@@ -36,8 +36,8 @@
     },
     nodes: {
       D1: {
-        heading: 'ECMO hour 24: slow NIRS decline', title: 'The cerebral and renal rSO2 keep falling. What do you do?',
-        body: function (s, H) { return 'Term, 3.4 kg, meconium aspiration with severe respiratory failure and pulmonary hypertension, on VA-ECMO via the right neck for about 18 hours. Bilateral cerebral and renal NIRS are on. ECMO flow is stable on the current RPM, the pulse pressure is small at about 8 mmHg but not zero, and the heart rate is subtly high. ' + H.vit(s, VIT) + ' Over the last 6 hours both cerebral channels and the renal channel have drifted down.'; },
+        heading: 'ECMO hour 24: slow NIRS decline', phase: 'ECMO hour 24: slow NIRS decline', title: 'The cerebral and renal rSO2 keep falling. What do you do?',
+        body: function (s, H) { return 'Term, 3.4 kg, meconium aspiration with severe respiratory failure and pulmonary hypertension, on VA-ECMO via the right neck for about 18 hours. Bilateral cerebral and renal NIRS are on. **ECMO flow is stable** on the current RPM, the **pulse pressure is small but not zero**, and the heart rate is subtly high. Over the last 6 hours **both cerebral channels and the renal channel have drifted down**.'; },
         rescue: { wrongs: 4, opt: 'echo', say: 'The team does a bedside echo.' },
         opts: [
           { id: 'cbc', label: 'Check a CBC', short: 'CBC', verdict: 'wrong', mins: 15, once: 'hide', why: 'Hemoglobin is fine and the low platelets are a hint, not an explanation, so the rSO2 decline continues.',
@@ -53,8 +53,8 @@
         ]
       },
       D1b: {
-        heading: 'ECMO hour 24: effusion found', title: 'Echo shows a pericardial effusion. What now?',
-        body: function (s, H) { return 'A moderate pericardial effusion is limiting filling. ' + H.vit(s, VIT); },
+        heading: 'ECMO hour 24: effusion found', phase: 'ECMO hour 24: slow NIRS decline', title: 'Echo shows a pericardial effusion. What now?',
+        body: function (s, H) { return 'A **moderate pericardial effusion** is limiting filling.'; },
         opts: [
           { id: 'drain', label: 'Drain the effusion', short: 'Drain', verdict: 'right', mins: 30, why: 'Draining the effusion treats the cause, and the NIRS channels recover.',
             fx: function (s, H) { H.set(s, 'cer', [[30, 70]]); H.set(s, 'cer2', [[30, 68]]); H.set(s, 'ren', [[30, 72]]); H.set(s, 'hr', [[30, 160]]); H.set(s, 'map', [[30, 48]]); s.flags.drained = true; return 'After drainage the cerebral and renal rSO2 climb back to baseline over about 30 minutes and the heart rate eases.'; },
@@ -66,8 +66,8 @@
         ]
       },
       D2: {
-        heading: 'About 10 hours later: right-sided drop', title: 'The right cerebral rSO2 has dropped below the left. What do you do?',
-        body: function (s, H) { return 'Over the last hour the right cerebral rSO2 has fallen about 20 points below the left. The heart rate, MABP, SpO2 and renal rSO2 have not changed. ' + H.vit(s, VIT); },
+        heading: 'About 10 hours later: right-sided drop', phase: 'About 10 hours later: right-sided drop', title: 'The right cerebral rSO2 has dropped below the left. What do you do?',
+        body: function (s, H) { return 'Over the last hour the **right cerebral rSO2 has fallen about 20 points below the left**. The heart rate, MABP, SpO2 and renal rSO2 have not changed.'; },
         rescue: { wrongs: 4, opt: 'us', say: 'The team does the head ultrasound.' },
         opts: [
           { id: 'cxr', label: 'Get a chest X-ray to check the cannula position', short: 'Chest X-ray', verdict: 'wrong', mins: 15, once: 'hide', why: 'The cannulas are well positioned, so this does not explain the asymmetry.',
@@ -92,8 +92,8 @@
         ]
       },
       D3: {
-        heading: 'Right-sided hemorrhage on ECMO', title: 'There is a right-sided hemorrhage. What do you do?',
-        body: function (s, H) { return 'The head ultrasound shows a right-sided intracranial hemorrhage on the same side as the NIRS drop. The baby is anticoagulated for ECMO. ' + H.vit(s, VIT); },
+        heading: 'Right-sided hemorrhage on ECMO', phase: 'About 10 hours later: right-sided drop', title: 'There is a right-sided hemorrhage. What do you do?',
+        body: function (s, H) { return 'The head ultrasound shows a **right-sided intracranial hemorrhage** on the same side as the NIRS drop. The baby is **anticoagulated for ECMO**.'; },
         rescue: { wrongs: 2, opt: 'lower', say: 'The team lowers the anticoagulation goals.' },
         opts: [
           { id: 'lower', label: 'Decrease the heparin and lower the anticoagulation goals', short: 'Lower anticoagulation', verdict: 'right', mins: 30,
