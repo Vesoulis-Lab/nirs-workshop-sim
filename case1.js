@@ -10,7 +10,7 @@
     cbc: { v: 'right', why: 'The CBC shows anemia, which lowers both cerebral and renal rSO2.' },
     fio2: { v: 'wrong', why: 'SpO2 was already normal. Extra oxygen lifts rSO2 a little but fixes neither cause.' },
     bolus: { v: 'wrong', why: 'MABP was not the problem, so volume changes nothing about the rSO2.' },
-    observe: { v: 'wrong', why: 'Nothing on the conventional monitor moves, so watching the vitals will never show the problem.' },
+    observe: { v: 'wrong', why: '' },
     vent: { v: 'right', why: 'Correcting the PaCO2 restores the cerebral deficit that hypocarbia caused.' },
     transfuse: { v: 'right', why: 'Red cells fix the anemia, the cause of the renal deficit and half of the cerebral one.' }
   };
@@ -21,7 +21,7 @@
   var meta = {
     id: 'case1', num: 1, title: 'Case 1: 28-week infant, day 3', subtitle: 'Falling cerebral rSO2 with stable vitals',
     blurb: 'A 28-weeker whose nurse says she "looks different" while every vital sign is normal. Two hidden causes, two partial fixes.',
-    level: 'Beginner', minutes: '20 min', optional: false, hourAt0: null, zeroLabel: 'nurse call', clockWord: 'Since nurse call', hasTruth: true,
+    level: 'Beginner', optional: false, hourAt0: null, startClock: [7, 0], zeroLabel: 'nurse call', clockWord: 'Since nurse call', hasTruth: true,
     channels: [
       { key: 'hr', label: 'Heart rate', short: 'HR', unit: 'beats/min', lo: 100, hi: 200, ticks: [120, 150, 180], color: '--c-hr' },
       { key: 'spo2', label: 'SpO2', short: 'SpO2', unit: 'percent', lo: 80, hi: 100, ticks: [85, 95], thr: 90, color: '--c-spo2' },
@@ -36,6 +36,10 @@
     ]
   };
 
+  var OBS_OFF = 'The important physiology is not captured by conventional vital signs, but it is readily appreciated with NIRS.';
+  var OBS_ON = 'Sometimes doing nothing is the right choice. Here the NIRS monitor showed ongoing tissue hypoxia and called for action.';
+  function nirsOn(st) { return st.nirs === 'both' || st.nirs === 'cerebral'; }
+  function obsWhy(st) { return nirsOn(st) ? OBS_ON : OBS_OFF; }
   function flagsOf(st) { return { cer: st.nirs === 'both' || st.nirs === 'cerebral', ren: st.nirs === 'both' }; }
   var C = {
     meta: meta,
@@ -48,6 +52,7 @@
       for (i = s.log.length - 1; i >= 0; i--) if (s.log[i].id === id) { e = s.log[i]; break; }
       var c = CAT[id] || { v: 'right', why: '' };
       if (e) { e.verdict = c.v; e.why = c.why; e.short = SHORT[id]; e.mins = s.lastResult.minutes; e.node = 'main'; e.label = NAMES[id]; }
+      if (id === 'observe' && e) { e.why = obsWhy(s0); c = { v: c.v, why: e.why }; }
       s.lastResult.verdict = c.v; s.lastResult.why = c.why; s.lastResult.scene = '';
       s.lastResult.title = NAMES[id];
       s.log.forEach(function (x) { if (x.id === 'auto_labs') { x.verdict = 'assist'; x.short = 'Labs'; x.node = 'main'; x.mins = 15; x.why = ''; x.auto = true; } });
@@ -64,7 +69,7 @@
       var m = S.summary(s), nirsLine = m.blind ? 'Never placed' : (m.nirsAt === 0 ? 'At the first decision' : 'At +' + Math.round(m.nirsAt) + ' min');
       var order = m.fixes.map(function (f) { return f.name + ' (+' + Math.round(f.t) + ')'; }).join(', then ');
       var note = m.blind ? 'No NIRS was ever placed, so the room never saw the cerebral deficit or the response to treatment.'
-        : m.nirsAt > 0 ? 'The deficit was already present when the sensors went on. The backfill showed what the vitals had hidden.'
+        : m.nirsAt > 0 ? 'The deficit was already present when the sensors went on. The NIRS data, shown as if the sensors had been on all along, revealed what the vitals had hidden.'
         : 'The sensors went on at the first decision, so every change was visible as it happened.';
       var obs = s.log.filter(function (e) { return e.id === 'observe'; }).length;
       return { rows: [['Case clock', '+' + Math.round(m.elapsed) + ' min'], ['NIRS placed', nirsLine], ['Fix order', order || 'None yet'],
@@ -74,7 +79,7 @@
     debrief: function (s) {
       var picked = {}, wrong = [], not = [];
       s.log.forEach(function (e) { picked[e.id] = true; if (e.verdict === 'wrong') wrong.push({ label: e.label, why: e.why, mins: e.mins, node: '' }); });
-      ['place_cerebral', 'labs_first', 'fio2', 'bolus', 'observe'].forEach(function (id) { if (!picked[id]) not.push({ label: NAMES[id], why: CAT[id].why, node: '' }); });
+      ['place_cerebral', 'labs_first', 'fio2', 'bolus', 'observe'].forEach(function (id) { if (!picked[id]) not.push({ label: NAMES[id], why: id === 'observe' ? obsWhy(s) : CAT[id].why, node: '' }); });
       return { path: s.log.map(function (e, i) { return { n: i + 1, label: e.label, verdict: e.verdict, why: e.why, mins: e.mins }; }),
         wrongPicked: wrong, notPicked: not, teaching: meta.teaching, extra: '', summary: C.summary(s) };
     }

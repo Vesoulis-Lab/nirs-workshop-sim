@@ -155,7 +155,7 @@
     if (st === 'nirs') {
       p.title = 'Add NIRS?';
       p.body = s.t === 0 && s.votes === 0
-        ? '28 weeks, 1.1 kg, day 3, ventilated. The bedside nurse says: **"She just looks different to me."** The conventional vitals are on the screen.'
+        ? '28 weeks, 1.1 kg, day 3, ventilated. You are just starting your shift. Overnight sign-out was **"stable night, adjusted ventilator in response to pCO2 60 on morning blood gas"**. The bedside nurse says: **"She just looks different to me."**'
         : 'Still only the **conventional vitals** on the screen.';
       opt('place_both', 'Place cerebral and renal NIRS');
       opt('place_cerebral', 'Place cerebral NIRS only');
@@ -164,14 +164,14 @@
       return p;
     }
     var known = [];
-    if (s.gas) known.push('PaCO2 28 mmHg (low)');
-    if (s.cbc) known.push('hemoglobin 9.3 g/dL (low)');
-    var nirsTxt = s.nirs === 'both' ? 'The **cerebral rSO2 is low** and the renal rSO2 is only mildly low.'
-      : s.nirs === 'cerebral' ? 'The **cerebral rSO2 is low**.' : 'No NIRS on.';
+    if (s.gas) known.push('**PaCO2 28 mmHg**');
+    if (s.cbc) known.push('**hemoglobin 7.9 g/dL**');
+    var nirsTxt = s.nirs === 'both' ? 'Cerebral and renal NIRS are on.'
+      : s.nirs === 'cerebral' ? 'Cerebral NIRS is on.' : 'No NIRS is on.';
     var labTxt = known.length ? ' Known: ' + known.join('; ') + '.' : '';
     p.body = nirsTxt + labTxt;
     if (st === 'workup') {
-      p.title = 'What do you do about the low rSO2?';
+      p.title = 'What do you do next?';
       opt('gas', 'Send a blood gas');
       opt('cbc', 'Send a CBC');
     } else {
@@ -195,48 +195,51 @@
     switch (id) {
       case 'place_both':
         s.nirs = 'both'; s.nirsT = start; dur = 5; label = 'NIRS placed (cerebral and renal)';
-        text = 'Both sensors are on. The monitor backfills the last 6 hours: cerebral and renal rSO2 have been falling, the cerebral channel more than the renal one. The vitals never showed it.';
+        text = 'Both sensors are on. The NIRS data are presented as if it had been on the whole time: over the last 6 hours **cerebral and renal rSO2 have been falling**, the cerebral channel more than the renal one. The vitals never showed it.';
         break;
       case 'place_cerebral':
         s.nirs = 'cerebral'; s.nirsT = start; dur = 5; label = 'NIRS placed (cerebral only)';
-        text = 'The cerebral sensor is on. The backfill shows rSO2 sliding from the low 60s to about 35 over the last 6 hours. There is no renal channel to compare it with.';
+        text = 'The cerebral sensor is on. The NIRS data are presented as if it had been on the whole time: **cerebral rSO2 slid from the low 60s to about 35%** over the last 6 hours. There is no renal channel to compare it with.';
         break;
       case 'labs_first':
         s.gas = true; s.cbc = true; s.labsFirst = true; dur = 15; label = 'Gas and CBC sent';
-        text = 'Results: PaCO2 28 mmHg (low), hemoglobin 9.3 g/dL (low). There is no NIRS on, so you cannot see what the brain or kidney are doing, or whether treatment is working.';
+        text = 'Results: **PaCO2 28 mmHg**, **hemoglobin 7.9 g/dL**. There is no NIRS on, so you cannot see what the brain or kidney are doing, or whether treatment is working.';
         break;
       case 'gas':
         s.gas = true; dur = 15; label = 'Blood gas sent';
-        text = 'Blood gas: PaCO2 28 mmHg, which is low for this baby.';
+        text = 'Blood gas: **PaCO2 28 mmHg**.';
         break;
       case 'cbc':
         s.cbc = true; dur = 15; label = 'CBC sent';
-        text = 'CBC: hemoglobin 9.3 g/dL, which is low for day 3.';
+        text = 'CBC: **hemoglobin 7.9 g/dL**.';
         break;
       case 'fio2':
         s.fio2Used = true; s.ev.fio2 = start; dur = 30; label = 'FiO2 increased';
-        text = 'FiO2 increased. SpO2 goes up to 98 to 100%. Both rSO2 values rise a little, nowhere near normal.';
+        text = 'FiO2 increased. **SpO2 goes up to 98 to 100%.** ';
+        if (s.nirs === 'none') text += 'There is no NIRS on, so the effect on the brain and kidney is unseen.';
+        else if (s.fixedVent || s.fixedHb) text += 'The rSO2 values rise only a few more points and **do not close the gap that remains**.';
+        else text += 'The rSO2 values rise only a few points and **fix neither cause**.';
         break;
       case 'bolus':
         s.bolusUsed = true; s.ev.bolus = start; dur = 30; label = 'Fluid bolus';
-        text = 'Normal saline 10 mL/kg. MABP rises, then slowly settles back to where it started. The rSO2 values barely change.';
+        text = 'Normal saline 10 mL/kg. **MABP rises, then slowly settles back** to where it started. The rSO2 values barely change.';
         break;
       case 'observe':
         dur = 30; label = 'Observed 30 min';
-        text = '30 minutes later the vitals are unchanged. Nothing on the conventional monitor has moved.';
+        text = s.nirs === 'none' ? '30 minutes later the vitals are unchanged. **Nothing on the conventional monitor has moved.**' : '30 minutes later the conventional vitals are unchanged and the **rSO2 values are no better**.';
         break;
       case 'vent':
         s.fixedVent = true; s.ev.vent = start; dur = 30; label = 'Minute ventilation decreased';
-        if (s.fixedHb) text = 'Minute ventilation decreased and PaCO2 comes back up. Cerebral rSO2 returns to baseline.';
+        if (s.fixedHb) text = 'Minute ventilation decreased and PaCO2 comes back up. **Cerebral rSO2 returns to baseline.**';
         else {
-          text = 'Minute ventilation decreased and PaCO2 comes back up. Cerebral rSO2 climbs part of the way and levels off.';
+          text = 'Minute ventilation decreased and PaCO2 comes back up. **Cerebral rSO2 climbs part of the way** and levels off.';
           if (s.nirs === 'both') text += ' Renal rSO2 does not change.';
         }
         break;
       case 'transfuse':
         s.fixedHb = true; s.ev.transfuse = start; dur = 45; label = 'Transfused';
-        text = s.fixedVent ? 'Red cells transfused. Cerebral rSO2 returns to baseline.' : 'Red cells transfused. Cerebral rSO2 improves part of the way.';
-        if (s.nirs === 'both') text += ' Renal rSO2 recovers fully.';
+        text = s.fixedVent ? 'Red cells transfused. **Cerebral rSO2 returns to baseline.**' : 'Red cells transfused. **Cerebral rSO2 improves part of the way.**';
+        if (s.nirs === 'both') text += ' **Renal rSO2 recovers fully.**';
         break;
       default:
         throw new Error('unknown action ' + id);
@@ -253,13 +256,13 @@
       s.gas = true; s.cbc = true;
       s.t = Math.min(T_MAX, s.t + 15);
       s.log.push({ t: startAuto, id: 'auto_labs', label: 'Team sent gas and CBC' });
-      text += ' The fellow steps in and sends a blood gas and CBC: PaCO2 28 mmHg (low), hemoglobin 9.3 g/dL (low).';
+      text += ' The fellow steps in and sends a blood gas and CBC: **PaCO2 28 mmHg**, **hemoglobin 7.9 g/dL**.';
       s.wrongStage = 0; s.observeStage = 0;
     }
     if (s.fixedVent && s.fixedHb) {
       s.t = Math.min(T_MAX, s.t + 30);
       s.done = true; s.endT = s.t;
-      text += ' Both problems are now corrected and cerebral and renal rSO2 are back to baseline. Case complete.';
+      text += ' **Both problems are now corrected** and cerebral and renal rSO2 are back to baseline. Case complete.';
     }
     s.lastResult = { title: label, text: text, minutes: s.t - start };
     return s;

@@ -61,6 +61,25 @@ button{font:inherit}
 .btn.pri{background:var(--pri);border-color:var(--pri-line)}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;min-height:0}
 .stage{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;min-height:0}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:10px;align-items:stretch}
+.clockcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 10px}
+.clockcard svg{width:84px;height:84px}
+.clockcard .face{fill:var(--panel-2);stroke:var(--muted);stroke-width:2}
+.clockcard .ticks line{stroke:var(--muted);stroke-width:2}
+.clockcard .hh{stroke:var(--text);stroke-width:5;stroke-linecap:round}
+.clockcard .mh{stroke:var(--text);stroke-width:3;stroke-linecap:round}
+.clockcard .hub{fill:var(--accent)}
+.clockcard .dig{font-family:var(--mono);font-size:20px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.1}
+.clockcard .el{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.intro .hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.intro h1{margin:0;font-size:30px}
+.intro .sub{color:var(--muted);font-size:18px;margin:0}
+.intro .vig{font-size:24px;line-height:1.5}
+.intro .vig b{font-weight:700;background:color-mix(in srgb,var(--stem) 20%,transparent);border-radius:3px;padding:0 2px}
+.intro .go{display:flex;gap:10px;align-items:center}
+.intro .go .btn{font-size:18px;padding:10px 22px}
+.lab .thr{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px;color:var(--text);margin-top:2px}
+.lab .thr i{display:inline-block;width:22px;border-top:2px dashed var(--text);opacity:.8}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
 .banner{display:grid;grid-template-columns:230px minmax(0,1fr);gap:4px 16px;align-items:start;padding:10px 14px;min-height:64px;border-width:2px}
 .banner .vh{display:flex;gap:10px;align-items:flex-start}
@@ -75,15 +94,15 @@ button{font:inherit}
 .banner.warn{border-color:var(--warn)} .banner.warn .ico,.banner.warn .vl{color:var(--warn)}
 .banner.assist{border-color:var(--muted)} .banner.assist .vl{color:var(--muted)}
 .monitor{background:var(--panel);border:1px solid var(--line);border-radius:8px;display:grid;min-height:0;padding:6px 10px}
-.row{display:grid;grid-template-columns:150px minmax(0,1fr);border-bottom:1px solid var(--line);min-height:0}
+.row{display:grid;grid-template-columns:170px minmax(0,1fr);border-bottom:1px solid var(--line);min-height:0}
 .lab{display:flex;flex-direction:column;justify-content:center;gap:2px;padding-right:8px}
-.lab .nm{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.lab .nm{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted)}
 .lab .sw{width:14px;height:3px;border-radius:2px;flex:none}
 .lab .val{font-family:var(--mono);font-size:32px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
-.lab .un{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.lab .un{font-family:var(--mono);font-size:14px;color:var(--muted)}
 .cv{position:relative;min-height:0}
 .cv canvas{position:absolute;inset:0;width:100%;height:100%}
-.axis{display:grid;grid-template-columns:150px minmax(0,1fr)}
+.axis{display:grid;grid-template-columns:170px minmax(0,1fr)}
 .axis .cv{height:100%}
 .side{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;padding-right:2px}
 .card h2{margin:0 0 6px;font-size:20px;font-weight:600;text-wrap:balance}
@@ -154,6 +173,7 @@ button{font:inherit}
   .lab .val{font-size:26px}
   .row,.axis{grid-template-columns:100px minmax(0,1fr)}
   .banner{grid-template-columns:1fr}
+  .rrow{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -166,7 +186,7 @@ button{font:inherit}
     <div class="tags"><span class="tag">Pick an option with the mouse or keys 1 to 9</span><span class="tag">U undo</span><span class="tag">R restart</span><span class="tag">D debrief</span><span class="tag">B back to cases</span><span class="tag">L light or dark</span><button class="btn themebtn" type="button" data-theme-toggle>Light mode</button></div>
   </header>
   <div class="grid" id="grid"></div>
-  <footer class="foot"><span id="build">Build 2026-12-25 21:53 CT</span><span>Cases link directly: #case1 to #case5</span></footer>
+  <footer class="foot"><span id="build">Build 2026-12-26 07:11 CT</span><span>Cases link directly: #case1 to #case5</span></footer>
 </section>
 
 <div class="app" id="player" hidden>
@@ -177,14 +197,15 @@ button{font:inherit}
     <div class="stats" aria-live="polite">
       <span id="clockword">Clock</span> <b id="clock">0</b>
       <span>Votes <b id="votes">0</b></span>
-      <span>Room time (est.) <b id="est">0 min</b></span>
     </div>
     <button class="btn themebtn" type="button" data-theme-toggle>Light mode</button>
+    <button class="btn" id="vigbtn" type="button">Vignette</button>
     <button class="btn pri" id="debriefbtn" type="button">Launch debrief</button>
   </header>
   <div class="main">
     <div class="stage">
-      <section class="card banner empty" id="result" aria-live="polite"></section>
+      <div class="rrow"><section class="card banner empty" id="result" aria-live="polite"></section>
+        <aside class="card clockcard" id="wallclock" aria-label="Case clock"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="face"/><g class="ticks"></g><line id="chand" x1="50" y1="50" x2="50" y2="26" class="hh"/><line id="mhand" x1="50" y1="50" x2="50" y2="14" class="mh"/><circle cx="50" cy="50" r="3.2" class="hub"/></svg><div class="dig" id="cdig">7:00 AM</div><div class="el" id="cel">Elapsed 0 min</div></aside></div>
       <div class="mwrap"><section class="monitor" id="monitor" aria-label="Simulated bedside monitor"></section>
         <div class="lapse" id="lapse" hidden aria-live="polite"><div class="lw">Time passes</div><div class="ld" id="ldelta"></div><div class="lc" id="lclock"></div><div class="lbar"><i id="lfill"></i></div></div></div>
     </div>
@@ -202,6 +223,7 @@ button{font:inherit}
   </div>
 </div>
 
+<div class="overlay" id="intro" hidden role="dialog" aria-modal="true" aria-label="Case vignette"></div>
 <div class="overlay" id="debrief" hidden role="dialog" aria-modal="true" aria-label="Debrief"></div>
 
 <script src="sim.js"></script>

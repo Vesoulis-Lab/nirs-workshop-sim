@@ -86,7 +86,9 @@
     return out;
   }
 
+  var OBS_NIRS = 'Sometimes doing nothing is the right choice. Here the NIRS monitor showed ongoing tissue hypoxia and called for action.';
   function makeCase(def) {
+    Object.keys(def.nodes).forEach(function (k) { (def.nodes[k].opts || []).forEach(function (o) { if (o.id === 'observe' && o.verdict === 'wrong') o.why = OBS_NIRS; }); });
     var nz = buildNoise(def), C = { meta: def.meta, def: def };
     var CHK = {}; def.meta.channels.forEach(function (c) { CHK[c.key] = c; });
 

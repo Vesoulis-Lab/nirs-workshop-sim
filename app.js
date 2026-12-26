@@ -7,8 +7,9 @@
 
   function $(id) { return document.getElementById(id); }
   function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function U(t) { return String(t == null ? '' : t).replace(/\b(rSO|SpO|FiO|PaO|PaCO|pCO|pO|SaO|SvO|StO|EtCO|CO|O)2\b/g, '$1\u2082'); }
   function md(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
-  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function esc(t) { return U(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function state() { return cur.history[cur.history.length - 1]; }
   function applyTheme(th) {
     document.documentElement.setAttribute('data-theme', th);
@@ -23,7 +24,7 @@
     warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18.5a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg>',
     assist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><circle cx="12" cy="16" r=".6" fill="currentColor"/></svg>'
   };
-  var VLABEL = { ok: 'Right call', warn: 'Not the right next step', assist: 'The team stepped in' };
+  var VLABEL = { ok: 'Right call', warn: '', assist: 'The team stepped in' };
   function vcls(v) { return v === 'right' ? 'ok' : v === 'wrong' ? 'warn' : 'assist'; }
 
   /* ---------- routing ---------- */
@@ -32,7 +33,7 @@
     closeDebrief();
     if (CASES[h]) openCase(h); else showLanding();
   }
-  function leaveCase() { endLapse(); if (cur) { store[cur.id] = cur; cancelAnimationFrame(anim); } cur = null; }
+  function leaveCase() { closeIntro(); endLapse(); if (cur) { store[cur.id] = cur; cancelAnimationFrame(anim); } cur = null; }
   function showLanding() {
     leaveCase();
     $('player').hidden = true; $('landing').hidden = false; document.title = 'NIRS workshop case simulator';
@@ -40,7 +41,7 @@
     ORDER.forEach(function (id) {
       var C = CASES[id], m = C.meta, st = store[id], v = st ? st.history[st.history.length - 1].votes : 0, done = st && st.history[st.history.length - 1].done;
       g += '<a class="case" href="#' + id + '"><span class="num">' + (m.optional ? 'Case ' + m.num + ' (optional extra)' : 'Case ' + m.num) + '</span><h2>' + esc(m.title.replace(/^Case \d: /, '')) + '</h2><span class="sub">' + esc(m.subtitle) + '</span><p>' + esc(m.blurb) + '</p>' +
-        '<span class="meta"><span class="tag">' + esc(m.level) + '</span><span class="tag">' + esc(m.minutes) + '</span>' + (m.optional ? '<span class="tag">Optional</span>' : '') + '</span>' +
+        '<span class="meta"><span class="tag">' + esc(m.level) + '</span>' + (m.optional ? '<span class="tag">Optional</span>' : '') + '</span>' +
         '<span class="go"><span>' + (done ? 'Played, open again' : v ? 'Resume' : 'Open case') + ' &rarr;</span><span class="prog">' + (done ? 'Complete' : v ? v + ' votes so far' : '') + '</span></span></a>';
     });
     $('grid').innerHTML = g;
@@ -52,11 +53,23 @@
     cur.C = C; showTruth = false; $('truth').checked = false;
     $('landing').hidden = true; $('player').hidden = false;
     document.title = C.meta.title;
-    $('ctitle').textContent = C.meta.title;
+    $('ctitle').textContent = U(C.meta.title);
     $('clockword').textContent = C.meta.clockWord;
     rowSig = ''; buildRows(); renderPanels(); snap();
     window.scrollTo(0, 0);
+    if (cur.history.length === 1) openIntro();
   }
+  function openIntro() {
+    if (!cur) return;
+    var C = cur.C, p = C.prompt(cur.history[0]), m = C.meta;
+    var h = '<div class="dbf intro"><div class="hd"><h1>' + esc(m.title) + '</h1></div>' +
+      (m.subtitle ? '<p class="sub">' + esc(m.subtitle) + '</p>' : '') +
+      '<div class="card"><h3>Vignette</h3><div class="vig">' + md(p.body) + '</div></div>' +
+      '<div class="go"><button class="btn pri" type="button" id="introgo">Start case</button><span class="m">Esc also closes this</span></div></div>';
+    var ov = $('intro'); ov.innerHTML = h; ov.hidden = false; ov.scrollTop = 0;
+    $('introgo').addEventListener('click', closeIntro); $('introgo').focus();
+  }
+  function closeIntro() { $('intro').hidden = true; $('intro').innerHTML = ''; }
 
   /* ---------- monitor rows ---------- */
   function buildRows() {
@@ -66,11 +79,11 @@
     rowSig = sig;
     var m = $('monitor'), h = '';
     keys.forEach(function (c) {
-      h += '<div class="row" data-ch="' + c.key + '"><div class="lab"><div class="nm"><span class="sw" style="background:var(' + c.color + ')"></span>' + esc(c.label) + '</div><div class="val" id="v-' + c.key + '">--</div><div class="un">' + esc(c.unit) + '</div></div><div class="cv"><canvas></canvas></div></div>';
+      h += '<div class="row" data-ch="' + c.key + '"><div class="lab"><div class="nm"><span class="sw" style="background:var(' + c.color + ')"></span>' + esc(c.label) + '</div><div class="val" id="v-' + c.key + '">--</div><div class="un">' + esc(c.unit) + '</div>' + (c.thr != null ? '<div class="thr"><i></i>threshold ' + c.thr + '</div>' : '') + '</div><div class="cv"><canvas></canvas></div></div>';
     });
     h += '<div class="axis"><div></div><div class="cv" id="axiscv"><canvas></canvas></div></div>';
     m.innerHTML = h;
-    m.style.gridTemplateRows = 'repeat(' + keys.length + ',minmax(54px,1fr)) 66px';
+    m.style.gridTemplateRows = 'repeat(' + keys.length + ',minmax(54px,1fr)) 86px';
     return true;
   }
   function chMeta(key) { return cur.C.meta.channels.filter(function (c) { return c.key === key; })[0]; }
@@ -90,14 +103,14 @@
   }
   function drawChannel(row, ch, s, sr, tEnd, lastIdx) {
     var cv = row.querySelector('canvas'), c = setup(cv), g = c.g, w = c.w, h = c.h, C = cur.C;
-    var t0 = tEnd - WIN, padT = 6, padB = 6, padL = 4, padR = 34;
+    var t0 = tEnd - WIN, padT = 8, padB = 8, padL = 4, padR = 52;
     var X = function (t) { return padL + (t - t0) / WIN * (w - padL - padR); };
     var Y = function (v) { var y = padT + (1 - (v - ch.lo) / (ch.hi - ch.lo)) * (h - padT - padB); return Math.max(padT - 2, Math.min(h - padB + 2, y)); };
     var line = css('--line'), muted = css('--muted'), col = css(ch.color), text = css('--text');
-    g.lineWidth = 1; g.font = '11px ' + css('--mono'); g.textBaseline = 'middle';
+    g.lineWidth = 1; g.font = '15px ' + css('--mono'); g.textBaseline = 'middle';
     ch.ticks.forEach(function (v) {
       var y = Y(v); g.strokeStyle = line; g.globalAlpha = 0.6; g.beginPath(); g.moveTo(padL, y); g.lineTo(w - padR, y); g.stroke();
-      g.globalAlpha = 1; g.fillStyle = muted; g.textAlign = 'left'; g.fillText(String(Math.round(v)), w - padR + 6, y);
+      g.globalAlpha = 1; g.fillStyle = muted; g.textAlign = 'left'; g.fillText(String(Math.round(v)), w - padR + 8, y);
     });
     for (var tm = Math.ceil(t0 / 60) * 60; tm <= tEnd; tm += 60) {
       var x = X(tm); g.strokeStyle = tm === 0 ? muted : line; g.globalAlpha = tm === 0 ? 0.7 : 0.45;
@@ -111,7 +124,7 @@
     var avail = C.hasSensor(s, ch.key);
     if (ch.thr != null && avail) {
       var ty = Y(ch.thr); g.strokeStyle = text; g.globalAlpha = 0.75; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(padL, ty); g.lineTo(w - padR, ty); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
-      g.fillStyle = text; g.textAlign = 'left'; g.fillText(String(ch.thr), w - padR + 6, ty);
+      g.fillStyle = text; g.textAlign = 'left'; g.font = '600 15px ' + css('--mono'); g.fillText(String(ch.thr), w - padR + 8, ty); g.font = '15px ' + css('--mono');
     }
     function plot(arr, dashed) {
       g.lineWidth = 1.6; g.lineJoin = 'round'; g.strokeStyle = col; g.setLineDash(dashed ? [5, 4] : []); g.beginPath();
@@ -128,25 +141,27 @@
     } else {
       g.fillStyle = muted; g.textAlign = 'center'; g.font = '14px ' + css('--display');
       g.fillText('No sensor on this channel', (padL + w - padR) / 2, h / 2 - (showTruth ? 8 : 0));
-      if (showTruth && sr.truth[ch.key]) { g.globalAlpha = 0.7; plot(sr.truth[ch.key], true); g.globalAlpha = 1; g.fillStyle = muted; g.font = '11px ' + css('--mono'); g.textAlign = 'left'; g.fillText('hidden physiology (presenter only)', padL + 4, padT + 8); }
+      if (showTruth && sr.truth[ch.key]) { g.globalAlpha = 0.7; plot(sr.truth[ch.key], true); g.globalAlpha = 1; g.fillStyle = muted; g.font = '13px ' + css('--mono'); g.textAlign = 'left'; g.fillText('hidden physiology (presenter only)', padL + 4, padT + 8); }
     }
   }
   function drawAxis(s, tEnd) {
     var cv = $('axiscv').querySelector('canvas'), c = setup(cv), g = c.g, w = c.w;
-    var t0 = tEnd - WIN, padL = 4, padR = 34, muted = css('--muted'), text = css('--text');
+    var t0 = tEnd - WIN, padL = 4, padR = 52, muted = css('--muted'), text = css('--text');
     var X = function (t) { return padL + (t - t0) / WIN * (w - padL - padR); };
-    g.font = '11px ' + css('--mono'); g.textBaseline = 'top'; g.textAlign = 'center';
+    g.font = '15px ' + css('--mono'); g.textBaseline = 'top'; g.textAlign = 'center';
     for (var tm = Math.ceil(t0 / 60) * 60; tm <= tEnd; tm += 60) {
-      g.fillStyle = muted; g.fillText(tickLabel(tm), Math.min(w - padR - 26, Math.max(26, X(tm))), 2);
+      g.fillStyle = muted; g.fillText(tickLabel(tm), Math.min(w - padR - 30, Math.max(30, X(tm))), 2);
     }
     var lanes = [-999, -999, -999];
     s.log.forEach(function (e) {
       if (e.t < t0 || e.t > tEnd) return;
-      var x = Math.min(w - padR - 24, Math.max(24, X(e.t))), lab = e.short || e.id, lane = 0;
-      while (lane < 2 && x - lanes[lane] < 78) lane++;
+      var x = Math.min(w - padR - 40, Math.max(40, X(e.t))), lab = U(e.short || e.id), lane = 0;
+      g.font = '14px ' + css('--mono');
+      var lw = g.measureText(lab).width + 14;
+      while (lane < 2 && x - lanes[lane] < lw) lane++;
       lanes[lane] = x;
-      var y = 28 + lane * 12;
-      g.strokeStyle = text; g.globalAlpha = 0.5; g.beginPath(); g.moveTo(X(e.t), 16); g.lineTo(X(e.t), y - 2); g.stroke(); g.globalAlpha = 1;
+      var y = 28 + lane * 17;
+      g.strokeStyle = text; g.globalAlpha = 0.5; g.beginPath(); g.moveTo(X(e.t), 20); g.lineTo(X(e.t), y - 2); g.stroke(); g.globalAlpha = 1;
       g.fillStyle = text; g.fillText(lab, x, y);
     });
   }
@@ -155,6 +170,21 @@
     for (var i = Math.max(0, idx - 11); i <= idx; i++) { if (art && art[i]) continue; sum += arr[i]; n++; }
     return n ? sum / n : arr[idx];
   }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtElapsed(m) {
+    m = Math.max(0, Math.round(m));
+    if (m < 60) return m + ' min';
+    if (m < 48 * 60) return Math.floor(m / 60) + ' h ' + pad2(m % 60) + ' min';
+    return Math.floor(m / 1440) + ' d ' + Math.floor((m % 1440) / 60) + ' h';
+  }
+  function setWallClock(tm) {
+    var sc = (cur && cur.C.meta.startClock) || [7, 0], tot = (sc[0] * 60 + sc[1] + Math.round(tm)) % 1440, h = Math.floor(tot / 60), mi = tot % 60;
+    $('chand').setAttribute('transform', 'rotate(' + (((h % 12) + mi / 60) * 30) + ' 50 50)');
+    $('mhand').setAttribute('transform', 'rotate(' + (mi * 6) + ' 50 50)');
+    $('cdig').textContent = ((h % 12) || 12) + ':' + pad2(mi) + ' ' + (h < 12 ? 'AM' : 'PM');
+    $('cel').textContent = 'Elapsed ' + fmtElapsed(tm);
+  }
+  (function () { var g = document.querySelector('#wallclock .ticks'), s = ''; for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6, r1 = i % 3 === 0 ? 36 : 40; s += '<line x1="' + (50 + 44 * Math.sin(a)).toFixed(1) + '" y1="' + (50 - 44 * Math.cos(a)).toFixed(1) + '" x2="' + (50 + r1 * Math.sin(a)).toFixed(1) + '" y2="' + (50 - r1 * Math.cos(a)).toFixed(1) + '"/>'; } g.innerHTML = s; })();
   function draw(tEnd, st) {
     if (!cur) return;
     var s = st || state(), C = cur.C, sr = C.series(s);
@@ -168,6 +198,7 @@
     });
     drawAxis(s, tEnd);
     $('clock').textContent = C.clockLabel(tEnd);
+    setWallClock(tEnd);
   }
   function animateTo(from, to) {
     cancelAnimationFrame(anim);
@@ -186,7 +217,6 @@
   function renderPanels() {
     var s = state(), C = cur.C, p = C.prompt(s), dec = $('decision');
     $('votes').textContent = String(s.votes);
-    $('est').textContent = Math.round(s.votes * 4) + ' min';
     if (s.done) { dec.hidden = true; dec.innerHTML = ''; }
     else {
       dec.hidden = false;
@@ -200,8 +230,8 @@
     if (r) {
       var k = vcls(r.verdict);
       res.className = 'card banner ' + k;
-      res.innerHTML = '<div class="vh"><span class="ico">' + ICON[k] + '</span><div><div class="ttl">' + esc(r.title) + '</div><div class="vl">' + VLABEL[k] + '</div><div class="mins">' + Math.round(r.minutes) + ' min pass</div></div></div>' +
-        '<div><div class="txt">' + esc(r.text) + '</div>' + (r.scene ? '<div class="scene">' + esc(r.scene) + '</div>' : '') + '</div>';
+      res.innerHTML = '<div class="vh"><span class="ico">' + ICON[k] + '</span><div><div class="ttl">' + esc(r.title) + '</div>' + (VLABEL[k] ? '<div class="vl">' + VLABEL[k] + '</div>' : '') + '<div class="mins">' + Math.round(r.minutes) + ' min pass</div></div></div>' +
+        '<div><div class="txt">' + md(r.text) + '</div>' + (r.scene ? '<div class="scene">' + esc(r.scene) + '</div>' : '') + '</div>';
     } else {
       res.className = 'card banner empty';
       res.innerHTML = '<div class="vh"><div><div class="ttl">What happened</div></div></div><div class="txt">The result of each decision appears here. A green border with a check means the right call; a gold border with a warning triangle means it was not the right next step.</div>';
@@ -215,7 +245,7 @@
     var m = cur.C.summary(s); box.hidden = false;
     var rate = m.votes ? Math.round(m.observe / m.votes * 100) : 0;
     var rows = m.rows.concat([['Observe chosen', m.observe + ' of ' + m.votes + ' decisions (' + rate + '%). BOx-II: 20 of 229 events (8.7%)']]);
-    box.innerHTML = '<div class="meta">Case complete</div><h2>Case summary</h2><dl><dt>Votes</dt><dd>' + m.votes + ' (about ' + m.votes * 4 + ' min room time)</dd>' +
+    box.innerHTML = '<div class="meta">Case complete</div><h2>Case summary</h2><dl><dt>Votes</dt><dd>' + m.votes + '</dd>' +
       rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' +
       (m.note ? '<div class="note">' + esc(m.note) + '</div>' : '') + '<button class="btn pri" type="button" id="sumdebrief">Launch debrief</button>';
     $('sumdebrief').addEventListener('click', openDebrief);
@@ -227,10 +257,13 @@
     var s = state(), C = cur.C, d = C.debrief(s), m = d.summary, h = '';
     var rate = m.votes ? Math.round(m.observe / m.votes * 100) : 0;
     h += '<div class="dbf"><div class="hd"><h1>Debrief: ' + esc(C.meta.title) + '</h1><button class="btn" type="button" id="dclose">Close (Esc)</button></div>';
-    h += '<div class="card"><h3>Where the room got to</h3><p>' + m.votes + ' decisions' + (s.done ? ', case complete' : ', case still in progress') + '. Observe was chosen at ' + m.observe + ' of ' + m.votes + ' decisions (' + rate + '%); in BOx-II, clinicians intervened in 20 of 229 desaturation events (8.7%).</p></div>';
+    h += '<div class="card"><h3>Key points</h3><ul>' + d.teaching.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+    h += '<div class="card"><h3>Why the wrong selections were wrong</h3>' + (d.wrongPicked.length ? d.wrongPicked.map(function (w) {
+      return '<div class="why"><b>' + esc(w.label) + '</b>' + esc(w.why) + '' + (w.node ? '<div class="m">at: ' + esc(w.node) + '</div>' : '') + '</div>';
+    }).join('') : '<p>' + (d.path.length ? 'Every choice was on the best path.' : 'Nothing to review yet.') + '</p>') + '</div>';
     function pitem(p) {
       var k = vcls(p.verdict);
-      return '<li class="' + k + '"><span class="' + k + '">' + ICON[k] + '</span><span>' + esc(p.label) + '</span><span class="m">' + Math.round(p.mins) + ' min</span></li>';
+      return '<li class="' + k + '"><span class="' + k + '">' + ICON[k] + '</span><span>' + esc(p.label) + '</span></li>';
     }
     var groups = [];
     d.path.forEach(function (p) { var g = groups[groups.length - 1]; if (!g || g.name !== p.phase) { g = { name: p.phase, items: [] }; groups.push(g); } g.items.push(p); });
@@ -239,10 +272,7 @@
     else if (groups.length === 1 && !groups[0].name) h += '<ul class="pth">' + groups[0].items.map(pitem).join('') + '</ul>';
     else groups.forEach(function (g) { h += '<div class="pphase">' + esc(g.name) + '</div><ul class="pth nest">' + g.items.map(pitem).join('') + '</ul>'; });
     h += '</div>';
-    h += '<div class="card"><h3>Why the wrong selections were wrong</h3>' + (d.wrongPicked.length ? d.wrongPicked.map(function (w) {
-      return '<div class="why"><b>' + esc(w.label) + '</b>' + esc(w.why) + '<div class="m">' + Math.round(w.mins) + ' min' + (w.node ? ' at: ' + esc(w.node) : '') + '</div></div>';
-    }).join('') : '<p>' + (d.path.length ? 'Every choice was on the best path.' : 'Nothing to review yet.') + '</p>') + '</div>';
-    h += '<div class="card"><h3>Key points</h3><ul>' + d.teaching.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+    h += '<div class="card"><h3>Where the room got to</h3><p>' + m.votes + ' decisions' + (s.done ? ', case complete' : ', case still in progress') + '. Observe was chosen at ' + m.observe + ' of ' + m.votes + ' decisions (' + rate + '%); in BOx-II, clinicians intervened in 20 of 229 desaturation events (8.7%).</p></div>';
     if (d.extra) h += '<div class="card">' + d.extra + '</div>';
     h += '<div><button class="btn" type="button" id="dmore" aria-expanded="false">Show the wrong options the room did not pick</button></div>';
     h += '<div class="card" id="dnot" hidden><h3>Wrong options the room did not pick</h3>' + (d.notPicked.length ? d.notPicked.map(function (w) {
@@ -287,7 +317,7 @@
     (function step(now) {
       if (lapsing !== tok) return;
       var f = Math.min(1, (now - t0) / dur), e = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
-      $('lclock').textContent = C.clockLabel(from + (to - from) * e);
+      $('lclock').textContent = C.clockLabel(from + (to - from) * e); setWallClock(from + (to - from) * e);
       $('lfill').style.width = (f * 100).toFixed(1) + '%';
       if (f < 1) tok.raf = requestAnimationFrame(step); else tok.to = setTimeout(fin, 350);
     })(t0);
@@ -314,13 +344,14 @@
   document.querySelectorAll('[data-theme-toggle]').forEach(function (b) { b.addEventListener('click', toggleTheme); });
   applyTheme(document.documentElement.getAttribute('data-theme'));
   $('debriefbtn').addEventListener('click', openDebrief);
+  $('vigbtn').addEventListener('click', openIntro);
   $('truth').addEventListener('change', function (e) { showTruth = e.target.checked; draw(reveal); });
   document.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     var k = e.key.toLowerCase();
-    if (k === 'escape') { closeDebrief(); return; }
+    if (k === 'escape') { closeDebrief(); closeIntro(); return; }
     if (k === 'l') { toggleTheme(); return; }
-    if (!cur || !$('debrief').hidden) return;
+    if (!cur || !$('debrief').hidden || !$('intro').hidden) return;
     if (k === 'u') undo(); else if (k === 'r') restart(); else if (k === 'd') openDebrief(); else if (k === 'b') back();
     else if (/^[1-9]$/.test(k)) { var b = $('decision').querySelectorAll('.opt')[Number(k) - 1]; if (b && !b.disabled) pick(b.dataset.id); }
   });

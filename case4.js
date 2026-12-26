@@ -7,7 +7,7 @@
   var meta = {
     id: 'case4', num: 4, title: 'Case 4: term infant with a vein of Galen malformation', subtitle: 'Heart failure, a pulmonary hypertensive crisis and the timing of embolization',
     blurb: 'Both NIRS channels drift down while the vitals look fine. Then the renal channel collapses, and days later NIRS shows a failed wean first.',
-    level: 'Advanced', minutes: '20 to 25 min', optional: false, hourAt0: HOUR0, clockWord: 'Hour of life', hasTruth: true, clockLabel: hourLabel,
+    level: 'Advanced', optional: false, hourAt0: HOUR0, startClock: [9, 0], clockWord: 'Hour of life', hasTruth: true, clockLabel: hourLabel,
     channels: [
       { key: 'hr', label: 'Heart rate', short: 'HR', unit: 'beats/min', lo: 110, hi: 210, ticks: [130, 160, 190], color: '--c-hr' },
       { key: 'spo2', label: 'SpO2 (pre-ductal)', short: 'pre-ductal SpO2', unit: 'percent', lo: 50, hi: 100, ticks: [60, 75, 90], thr: 90, color: '--c-spo2' },
@@ -49,16 +49,16 @@
         rescue: { wrongs: 2, opt: 'echo', say: 'The team does the echo.' },
         opts: [
           { id: 'echo', label: 'Bedside echo', short: 'Echo', verdict: 'right', mins: 20, why: 'The echo shows the cause: biventricular failure in a high-output state.',
-            fx: function (s) { s.flags.echo = true; return 'Echo: poor function of both ventricles and a left-to-right shunt through the malformation, as expected in this high-output state.'; }, next: 'D1b' },
+            fx: function (s) { s.flags.echo = true; return 'Echo: **poor function of both ventricles** and a left-to-right shunt through the malformation.'; }, next: 'D1b' },
           { id: 'bolus', label: 'Give a normal saline bolus, 10 mL/kg', short: 'Bolus', verdict: 'wrong', mins: 30, once: true,
             why: 'Volume overloads a failing heart: pulmonary edema develops, so both rSO2 channels fall faster.',
-            fx: function (s, H) { H.off(s, 'cer', -6, 30); H.off(s, 'ren', -6, 30); H.bump(s, 'map', 5, 8, 30); s.flags.overload = true; return 'The MABP rises briefly and both the cerebral and renal rSO2 fall faster, about 6 points over 30 minutes. The chest X-ray shows pulmonary edema.'; } },
+            fx: function (s, H) { H.off(s, 'cer', -6, 30); H.off(s, 'ren', -6, 30); H.bump(s, 'map', 5, 8, 30); s.flags.overload = true; return 'The MABP rises briefly and **both the cerebral and renal rSO2 fall faster**, about 6 points over 30 minutes. The chest X-ray shows **pulmonary edema**.'; } },
           { id: 'gas', label: 'Check a blood gas', short: 'Gas', verdict: 'wrong', mins: 15, once: true, why: 'The gas shows a mixed acidosis but nothing you can treat from it, and the drift continues.',
-            fx: function () { return 'Blood gas: mixed acidosis, pH 7.25, pCO2 53, pO2 49. Nothing here changes what you would do, and the rSO2 channels keep drifting down.'; } },
+            fx: function () { return 'Blood gas: mixed acidosis, pH 7.25, pCO2 53 mmHg, pO2 49 mmHg. Nothing here changes what you would do, and the rSO2 channels keep drifting down.'; } },
           { id: 'hus', label: 'Get a head ultrasound', short: 'Head US', verdict: 'wrong', mins: 30, why: 'It shows the known vein of Galen malformation and nothing new, and the drift continues while you wait.',
             fx: function () { return 'Head ultrasound: shows the vein of Galen malformation and nothing else of use. The rSO2 channels keep drifting down.'; } },
           { id: 'observe', label: 'Observe for 60 minutes', short: 'Observe', verdict: 'wrong', mins: 60, why: 'Both channels keep falling and the urine output is dropping, so waiting only loses perfusion.',
-            fx: function (s, H) { H.set(s, 'cer', [[60, 52], [400, 36]]); H.set(s, 'ren', [[60, 40], [400, 22]]); return 'After an hour the cerebral rSO2 is about 52 and the renal rSO2 about 40. Urine output is 0.3 mL/kg/h.'; } }
+            fx: function (s, H) { H.set(s, 'cer', [[60, 52], [400, 36]]); H.set(s, 'ren', [[60, 40], [400, 22]]); return 'After an hour the **cerebral rSO2 is about 52%** and the **renal rSO2 about 40%**.'; } }
         ]
       },
       D1b: {
@@ -66,14 +66,14 @@
         body: function (s, H) { return '**Poor function of both ventricles** with a left-to-right shunt.'; },
         opts: [
           { id: 'epi', label: 'Start low-dose epinephrine', short: 'Epinephrine', verdict: 'right', mins: 60, why: 'Low-dose epinephrine supports both ventricles, so cerebral and renal perfusion recover.',
-            fx: function (s, H) { H.set(s, 'cer', [[60, 68]]); H.set(s, 'ren', [[60, 65]]); H.off(s, 'map', 3, 60); H.set(s, 'hr', [[60, 160]]); s.flags.epi = true; return 'Cerebral rSO2 rises to about 68 and renal rSO2 to about 65 over the hour, and the MABP is up about 3.'; },
+            fx: function (s, H) { H.set(s, 'cer', [[60, 68]]); H.set(s, 'ren', [[60, 65]]); H.off(s, 'map', 3, 60); H.set(s, 'hr', [[60, 160]]); s.flags.epi = true; return '**Cerebral rSO2 rises to about 68% and renal rSO2 to about 65%** over the hour, and the MABP is up about 3 mmHg.'; },
             next: 'D2', cut: { add: 360, fx: phaseB, line: function (s) { return 'Scene cut about 6 hours later.' + (s.flags.overload ? ' The lungs look wet from the earlier fluid.' : ''); } } },
           { id: 'restrict', label: 'Start moderate fluid restriction', short: 'Fluid restriction', verdict: 'wrong', mins: 60, once: true,
             why: 'Restricting fluid helps a little, but it is not enough alone: the failing heart needs inotropic support.',
-            fx: function (s, H) { H.off(s, 'cer', 3, 60); H.off(s, 'ren', 3, 60); s.flags.restricted = true; return 'The drift slows and both channels are up about 3 points over the hour. It is not enough on its own.'; } },
+            fx: function (s, H) { H.off(s, 'cer', 3, 60); H.off(s, 'ren', 3, 60); s.flags.restricted = true; return 'The drift slows and both channels are up about 3 points over the hour. **It is not enough on its own.**'; } },
           { id: 'bolus', label: 'Give a normal saline bolus, 10 mL/kg', short: 'Bolus', verdict: 'wrong', mins: 30, once: 'hide', why: 'Volume overloads a failing heart and causes pulmonary edema.',
-            fx: function (s, H) { H.off(s, 'cer', -6, 30); H.off(s, 'ren', -6, 30); s.flags.overload = true; return 'The MABP rises briefly and both rSO2 channels fall faster. The chest X-ray shows pulmonary edema.'; } },
-          { id: 'observe', label: 'Observe for 30 minutes', short: 'Observe', verdict: 'wrong', mins: 30, why: 'The cause is known, and both channels keep falling while the team waits.', fx: function () { return 'Both channels keep falling.'; } }
+            fx: function (s, H) { H.off(s, 'cer', -6, 30); H.off(s, 'ren', -6, 30); s.flags.overload = true; return 'The MABP rises briefly and **both rSO2 channels fall faster**. The chest X-ray shows **pulmonary edema**.'; } },
+          { id: 'observe', label: 'Observe for 30 minutes', short: 'Observe', verdict: 'wrong', mins: 30, why: 'The cause is known, and both channels keep falling while the team waits.', fx: function () { return '**Both channels keep falling.**'; } }
         ]
       },
       D2: {
@@ -82,19 +82,19 @@
         rescue: { wrongs: 2, opt: 'echo2', say: 'The team does the echo.' },
         opts: [
           { id: 'gas2', label: 'Check a blood gas', short: 'Gas', verdict: 'wrong', mins: 15, once: true, why: 'The gas raises suspicion for pulmonary hypertension but is not diagnostic. The echo answers the question.',
-            fx: function (s) { s.flags.gas2 = true; return 'Blood gas: pH 7.05, pCO2 45, pO2 20. This raises concern for pulmonary hypertension but is not definitive.'; } },
+            fx: function (s) { s.flags.gas2 = true; return 'Blood gas: **pH 7.05, pCO2 45 mmHg, pO2 20 mmHg**. This raises concern for pulmonary hypertension but is not definitive.'; } },
           { id: 'echo2', label: 'Get an echo', short: 'Echo', verdict: 'right', mins: 20, why: 'The echo shows pulmonary hypertension with a right-to-left PDA shunt, which explains the renal collapse.',
-            fx: function (s) { s.flags.ph = true; s.flags.postductal = true; return 'Echo: pulmonary hypertension, with the PDA shunt now right-to-left (it was left-to-right earlier). The post-ductal SpO2 channel appears with its backfill: the split began when the renal rSO2 started to fall and is now about 35 points. Inhaled nitric oxide is now an option.'; },
+            fx: function (s) { s.flags.ph = true; s.flags.postductal = true; return 'Echo: **pulmonary hypertension**, with the PDA shunt now **right-to-left** (it was left-to-right earlier). The post-ductal SpO2 channel appears as if it had been on the whole time: the **split began when the renal rSO2 started to fall** and is now about 35 points. Inhaled nitric oxide is now an option.'; },
             next: 'D3' },
           { id: 'creat', label: 'Check creatinine', short: 'Creatinine', verdict: 'wrong', mins: 30, once: true, why: 'Creatinine lags. It is normal while the kidney is already under-perfused, so the NIRS had already answered the question.',
-            fx: function () { return 'Creatinine is 0.5, normal. Thirty minutes passed and the renal rSO2 is no better.'; } },
+            fx: function () { return 'Creatinine is 0.5 mg/dL. Thirty minutes passed and the renal rSO2 is no better.'; } },
           { id: 'bolus', label: 'Give a normal saline bolus, 10 mL/kg', short: 'Bolus', verdict: 'wrong', mins: 30, once: 'hide', why: 'Volume loads a failing heart and does nothing for the pulmonary hypertension.',
             fx: function (s, H) { H.off(s, 'ren', -5, 30); s.flags.overload = true; return 'The renal rSO2 is a little lower. The chest X-ray shows pulmonary edema.'; } },
           { id: 'stopepi', label: 'Stop epinephrine because of the tachycardia', short: 'Stop epinephrine', verdict: 'wrong', mins: 20, once: true,
             why: 'The tachycardia is from the crisis, not the epinephrine. Stopping it removes support: the MABP and heart rate fall and the renal rSO2 falls further.',
-            fx: function (s, H) { H.bump(s, 'hr', -15, 10, 40); H.bump(s, 'map', -8, 10, 40); H.off(s, 'ren', -6, 20); return 'The heart rate falls by about 15 and the MABP by about 8, and the renal rSO2 falls further. The team restarts the epinephrine.'; } },
+            fx: function (s, H) { H.bump(s, 'hr', -15, 10, 40); H.bump(s, 'map', -8, 10, 40); H.off(s, 'ren', -6, 20); return '**The heart rate falls by about 15 beats/min and the MABP by about 8 mmHg, and the renal rSO2 falls further.** The team restarts the epinephrine.'; } },
           { id: 'observe', label: 'Observe for 30 minutes', short: 'Observe', verdict: 'wrong', mins: 30, why: 'The crisis worsens and the first change in the conventional vitals comes late: the pre-ductal SpO2 starts to fall.',
-            fx: function (s, H) { H.set(s, 'hr', [[30, 190]]); H.set(s, 'spo2', [[30, 92]]); return 'The heart rate is 190 and the pre-ductal SpO2 starts to fall, the first change in the conventional vitals.'; } }
+            fx: function (s, H) { H.set(s, 'hr', [[30, 190]]); H.set(s, 'spo2', [[30, 92]]); return 'The **heart rate is 190 beats/min** and the **pre-ductal SpO2 starts to fall**, the first change in the conventional vitals.'; } }
         ]
       },
       D3: {
@@ -102,12 +102,12 @@
         body: function (s, H) { return 'The pre- and post-ductal SpO2 are now both on the screen, with a **large split** between them.'; },
         opts: [
           { id: 'ino', label: 'Start inhaled nitric oxide', short: 'Nitric oxide', verdict: 'right', mins: 60, why: 'Inhaled nitric oxide lowers the pulmonary pressure, closing the shunt and restoring renal perfusion.',
-            fx: function (s, H) { H.set(s, 'ren', [[60, 70]]); H.set(s, 'spo2b', [[30, 96]]); H.set(s, 'hr', [[60, 160]]); H.set(s, 'cer', [[60, 68]]); s.flags.ino = true; return 'The post-ductal SpO2 rises, the pre-post split closes, the renal rSO2 recovers to about 70 over the hour and the heart rate falls.'; },
+            fx: function (s, H) { H.set(s, 'ren', [[60, 70]]); H.set(s, 'spo2b', [[30, 96]]); H.set(s, 'hr', [[60, 160]]); H.set(s, 'cer', [[60, 68]]); s.flags.ino = true; return '**The post-ductal SpO2 rises, the pre-post split closes** and the renal rSO2 recovers to about 70% over the hour. The heart rate falls.'; },
             next: 'D4', cut: { add: 4320, fx: wean, line: 'Scene cut about 3 days later. The baby is still on FiO2 1.0 and nitric oxide 20 ppm, stable but not improving. The team weans nitric oxide 20 to 15 to 10 to 5 ppm over several hours with no change in the traces, then starts bringing FiO2 down from 1.0. The scene stops at FiO2 0.8 and nitric oxide 5 ppm.' } },
           { id: 'bolus', label: 'Give a normal saline bolus, 10 mL/kg', short: 'Bolus', verdict: 'wrong', mins: 30, once: 'hide', why: 'Volume does nothing for the pulmonary hypertension and loads a failing heart.',
             fx: function (s, H) { H.off(s, 'ren', -5, 30); s.flags.overload = true; return 'The renal rSO2 is lower and the post-ductal SpO2 is no better. The chest X-ray shows pulmonary edema.'; } },
           { id: 'stopepi', label: 'Stop epinephrine because of the tachycardia', short: 'Stop epinephrine', verdict: 'wrong', mins: 20, once: true, why: 'The tachycardia is from the crisis. Stopping epinephrine removes support and the renal rSO2 falls further.',
-            fx: function (s, H) { H.bump(s, 'hr', -15, 10, 40); H.bump(s, 'map', -8, 10, 40); H.off(s, 'ren', -6, 20); return 'The heart rate and MABP fall and the renal rSO2 falls further. The team restarts the epinephrine.'; } },
+            fx: function (s, H) { H.bump(s, 'hr', -15, 10, 40); H.bump(s, 'map', -8, 10, 40); H.off(s, 'ren', -6, 20); return '**The heart rate and MABP fall and the renal rSO2 falls further.** The team restarts the epinephrine.'; } },
           { id: 'observe', label: 'Observe for 30 minutes', short: 'Observe', verdict: 'wrong', mins: 30, why: 'The crisis is not self-limited, so the split and the renal rSO2 stay as they are.', fx: function () { return 'The split and the renal rSO2 are unchanged.'; } }
         ]
       },
@@ -118,21 +118,21 @@
         opts: [
           { id: 'keep', label: 'Keep weaning', short: 'Keep weaning', verdict: 'wrong', mins: 60, once: true,
             why: 'The NIRS already showed the baby was not tolerating the wean. Pushing on loses more perfusion before the SpO2 or MABP react.',
-            fx: function (s, H) { s.flags.pushed = true; H.set(s, 'ren', [[60, 36]]); H.set(s, 'cer', [[60, 57]]); H.set(s, 'spo2b', [[60, 74]]); H.set(s, 'hr', [[60, 176]]); H.set(s, 'spo2', [[60, 92]]); return 'FiO2 comes down toward 0.6. The post-ductal split opens and widens to about 20 points, the renal rSO2 falls further, the cerebral rSO2 falls, the heart rate rises and the pre-ductal SpO2 finally dips. Nothing has been restored yet.'; } },
+            fx: function (s, H) { s.flags.pushed = true; H.set(s, 'ren', [[60, 36]]); H.set(s, 'cer', [[60, 57]]); H.set(s, 'spo2b', [[60, 74]]); H.set(s, 'hr', [[60, 176]]); H.set(s, 'spo2', [[60, 92]]); return 'FiO2 comes down toward 0.6. **The post-ductal split opens and widens to about 20 points**, the renal rSO2 falls further, the cerebral rSO2 falls, the heart rate rises and the pre-ductal SpO2 finally dips. **Nothing has been restored yet.**'; } },
           { id: 'postpone', label: 'Postpone embolization 3 to 5 months', short: 'Postpone', verdict: 'wrong', mins: 75,
             why: 'The failed wean shows the baby cannot come off support, so postponing does not match what the NIRS showed.',
-            fx: function (s, H) { restore(s, H, 75, { ren: 52, cer: 62, spo2b: 92, hr: 166, spo2: 96 }); s.flags.decision = 'postponed'; return 'The team returns support to FiO2 1.0 and nitric oxide 20 ppm and postpones embolization. The traces recover and the baby looks stable for hours.'; },
+            fx: function (s, H) { restore(s, H, 75, { ren: 52, cer: 62, spo2b: 92, hr: 166, spo2: 96 }); s.flags.decision = 'postponed'; return 'The team returns support to **FiO2 1.0 and nitric oxide 20 ppm** and postpones embolization. The traces recover and the baby looks stable for hours.'; },
             next: 'END' },
           { id: 'urgent', label: 'Arrange urgent embolization', short: 'Urgent embolization', verdict: 'right', mins: 75,
             why: 'The failed wean shows the baby depends on support, which moves the baby from the postpone band to the urgent band.',
-            fx: function (s, H) { restore(s, H, 75, { ren: 52, cer: 62, spo2b: 92, hr: 166, spo2: 96 }); s.flags.decision = 'urgent'; return 'The team returns support to FiO2 1.0 and nitric oxide 20 ppm and arranges urgent embolization. The traces recover and stay stable on support.'; },
+            fx: function (s, H) { restore(s, H, 75, { ren: 52, cer: 62, spo2b: 92, hr: 166, spo2: 96 }); s.flags.decision = 'urgent'; return 'The team returns support to **FiO2 1.0 and nitric oxide 20 ppm** and arranges urgent embolization. The traces recover and stay stable on support.'; },
             next: 'END' },
           { id: 'echo3', label: 'Repeat echocardiogram', short: 'Repeat echo', verdict: 'wrong', mins: 20, once: true,
             why: 'Not harmful, but it confirms what the NIRS had already shown, and the decision does not need it.',
-            fx: function () { return 'Echo: worsening biventricular function and a persistent left-to-right shunt. It supports urgent embolization, but the NIRS had already shown the baby could not tolerate the wean. The renal rSO2 is unchanged.'; } },
+            fx: function () { return 'Echo: worsening biventricular function and a persistent left-to-right shunt. It **supports urgent embolization**, but the NIRS had already shown the baby could not tolerate the wean. The renal rSO2 is unchanged.'; } },
           { id: 'observe', label: 'Hold here and observe', short: 'Hold and observe', verdict: 'wrong', mins: 45,
             why: 'Holding at the same settings does not fix the problem: the renal rSO2 stays low and keeps drifting down.',
-            fx: function (s, H) { H.set(s, 'ren', [[45, 41]]); H.set(s, 'cer', [[45, 59]]); H.set(s, 'spo2b', [[45, 89]]); H.set(s, 'hr', [[45, 171]]); return 'After 45 minutes at FiO2 0.8 and nitric oxide 5 ppm the renal rSO2 is still low and drifting down, and a small split of about 5 points starts to show.'; } }
+            fx: function (s, H) { H.set(s, 'ren', [[45, 41]]); H.set(s, 'cer', [[45, 59]]); H.set(s, 'spo2b', [[45, 89]]); H.set(s, 'hr', [[45, 171]]); return 'After 45 minutes at FiO2 0.8 and nitric oxide 5 ppm the **renal rSO2 is still drifting down**, and a **small split of about 5 points** starts to show.'; } }
         ]
       }
     },
