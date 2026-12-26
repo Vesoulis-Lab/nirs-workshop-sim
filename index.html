@@ -38,7 +38,10 @@ button{font:inherit}
 .tag{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:2px 8px;white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
 .case{display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;color:var(--text);text-align:left;cursor:pointer;text-decoration:none}
-.case:hover{border-color:var(--accent);background:var(--hover)}
+.case{--tc:var(--accent);border-color:color-mix(in srgb,var(--tc) 55%,var(--line));border-top:5px solid var(--tc);background:color-mix(in srgb,var(--tc) 11%,var(--panel))}
+.case.tc1{--tc:#4f8cff}.case.tc2{--tc:#22b79a}.case.tc3{--tc:#e8a33d}.case.tc4{--tc:#a77bf0}.case.tc5{--tc:#ef6f8a}
+.case .num{color:var(--tc)!important;font-weight:600}.case .go{color:var(--tc)!important}
+.case:hover{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 20%,var(--panel))}
 .case:focus-visible,.btn:focus-visible,.opt:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .case .num{font-family:var(--mono);font-size:13px;color:var(--muted)}
 .case h2{margin:0;font-size:20px;font-weight:600;text-wrap:balance}
@@ -192,7 +195,7 @@ button{font:inherit}
     <div class="tags"><span class="tag">Pick an option with the mouse or keys 1 to 9</span><span class="tag">U undo</span><span class="tag">R restart</span><span class="tag">D debrief</span><span class="tag">B back to cases</span><span class="tag">L light or dark</span><button class="btn themebtn" type="button" data-theme-toggle>Light mode</button></div>
   </header>
   <div class="grid" id="grid"></div>
-  <footer class="foot"><span id="build">Build 2026-12-26 14:42 CT</span><span>Cases link directly: #case1 to #case5</span></footer>
+  <footer class="foot"><span id="build">Build 2026-12-26 15:52 CT</span><span>Cases link directly: #case1 to #case5</span></footer>
 </section>
 
 <div class="app" id="player" hidden>

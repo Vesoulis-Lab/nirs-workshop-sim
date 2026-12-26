@@ -6,7 +6,7 @@
   function hourLabel(t) { return 'Hour ' + (HOUR0 + t / 60).toFixed(1).replace('.0', ''); }
 
   var meta = {
-    id: 'case2', num: 2, title: 'Case 2: cooled HIE infant, now 20 hours old', subtitle: 'Soft blood pressures, seizures and rewarming',
+    id: 'case2', num: 2, title: 'Case 2: NIRS during cooling for HIE', subtitle: 'Soft blood pressures, seizures and rewarming',
     blurb: 'A 38-week baby on whole-body cooling with soft blood pressures, a flat cerebral rSO2 and a falling renal rSO2. Three decisions across 52 hours.',
     level: 'Intermediate', optional: false, hourAt0: HOUR0, startClock: [14, 0], clockWord: 'Hour of life', hasTruth: true, clockLabel: hourLabel,
     channels: [
@@ -48,19 +48,19 @@
         body: function (s, H) { return '38 weeks, 3.6 kg, cord pH 6.9, base deficit 18, **moderate to severe encephalopathy**, **cooling started at 3.5 hours of life**, **now 20 hours old**. The nurse reports **soft blood pressures** and a **urine output of 0.1 mL/kg/h**. Heart rate has been in the 90s, consistent with cooling. Over the last hours the **renal rSO2 has been trending down** and the cerebral rSO2 has been flat.'; },
         rescue: { wrongs: 3, opt: 'echo', say: 'The fellow orders an echo.' },
         opts: [
-          { id: 'echo', label: 'Order an echo', short: 'Echo', verdict: 'right', mins: 20, why: 'The echo finds the cause: biventricular failure.',
-            fx: function (s) { s.flags.echo = true; return 'Echo shows **biventricular failure**.'; }, next: 'N1b' },
           { id: 'bolus', label: 'Give a fluid bolus', short: 'Bolus', verdict: 'wrong', mins: 30, once: true,
-            why: 'Volume does not fix failing ventricles. MABP and the NIRS values rise briefly and then fall back, and fluid causes pulmonary edema in heart failure.',
+            why: 'Volume **does not fix failing ventricles**. MABP and the NIRS values rise briefly and then fall back, and fluid causes pulmonary edema in heart failure.',
             fx: function (s, H) { H.bump(s, 'map', 5, 8, 45); H.bump(s, 'cer', 2, 8, 45); H.bump(s, 'ren', 3, 8, 45); H.off(s, 'spo2', -5, 30); s.flags.overload = true; return '**MABP rises about 5 mmHg** and both rSO2 values rise slightly for roughly 45 minutes, then settle back. **SpO2 drifts down to about 91%** and the chest X-ray shows **pulmonary edema**.'; } },
           { id: 'dopamine', label: 'Start dopamine', short: 'Dopamine', verdict: 'wrong', mins: 20, once: true,
-            why: 'Dopamine raises MABP and heart rate but does not fix the failing heart, so renal rSO2 stays the same.',
+            why: 'Dopamine raises MABP and heart rate but does not fix the failing heart, so **renal rSO2 stays the same**.',
             fx: function (s, H) { H.off(s, 'map', 8, 15); H.set(s, 'hr', [[15, 115]]); s.flags.dopamine = true; return '**MABP rises 8 mmHg** and the **heart rate rises to 115 beats/min**. Renal rSO2 is unchanged.'; } },
+          { id: 'echo', label: 'Order an echo', short: 'Echo', verdict: 'right', mins: 20, why: 'The echo finds the cause: biventricular failure.',
+            fx: function (s) { s.flags.echo = true; return 'Echo shows **biventricular failure**.'; }, next: 'N1b' },
           { id: 'rus', label: 'Check a renal ultrasound', short: 'Renal US', verdict: 'wrong', mins: 30, once: true,
-            why: 'The renal ultrasound shows the kidneys are under-perfused, which the renal rSO2 already showed, but it does not find the cause.',
+            why: 'The renal ultrasound shows the kidneys are under-perfused, which the renal rSO2 already showed, but **it does not find the cause**.',
             fx: function () { return 'Renal ultrasound: **normal anatomy**, and Doppler shows a **markedly elevated resistive index**. The traces are unchanged.'; } },
           { id: 'observe', label: 'Observe and do nothing for 60 min', short: 'Observe', verdict: 'wrong', mins: 60,
-            why: 'Renal rSO2 keeps falling. By the time urine output and creatinine move, the AKI is already established.',
+            why: 'Renal rSO2 **keeps falling**. By the time urine output and creatinine move, the AKI is already established.',
             fx: function (s, H) { H.set(s, 'ren', [[60, 38], [480, 16]]); H.set(s, 'cer', [[60, 83]]); return 'After 60 minutes the **renal rSO2 has fallen to about 38%** and the **cerebral rSO2 has slipped to about 83%**.'; } }
         ]
       },
@@ -69,17 +69,17 @@
         body: function (s, H) { return '**Echo shows biventricular failure.**'; },
         opts: [
           { id: 'epi', label: 'Start low-dose epinephrine', short: 'Epinephrine', verdict: 'right', mins: 60,
-            why: 'Low-dose epinephrine supports both ventricles, so output and renal perfusion recover.',
+            why: 'Low-dose epinephrine supports both ventricles, so **output and renal perfusion recover**.',
             fx: function (s, H) { H.set(s, 'ren', [[60, 68]]); H.off(s, 'map', 4, 60); H.set(s, 'hr', [[60, 98]]); s.flags.epi = true; s.epiT = s.t; return '**Renal rSO2 rises to about 68%** over the hour. MABP is up about 4 mmHg and the heart rate is up to about 98 beats/min.'; },
             next: 'D2', cut: { to: CUT2, fx: cut2, line: function (s) { return 'Scene cut to hour 45. The baby has been stable on low-dose epinephrine. Only the last hour and a half of data is shown.'; } } },
           { id: 'dopamine', label: 'Start dopamine', short: 'Dopamine', verdict: 'wrong', mins: 20, once: true,
-            why: 'Dopamine raises MABP and heart rate but does not fix the failing heart.',
+            why: 'Dopamine raises MABP and heart rate but **does not fix the failing heart**.',
             fx: function (s, H) { H.off(s, 'map', 8, 15); H.set(s, 'hr', [[15, 115]]); return '**MABP rises 8 mmHg** and the **heart rate rises to 115 beats/min**. Renal rSO2 is unchanged.'; } },
           { id: 'bolus', label: 'Give a fluid bolus', short: 'Bolus', verdict: 'wrong', mins: 30, once: true,
-            why: 'Volume does not fix failing ventricles and causes pulmonary edema in heart failure.',
+            why: 'Volume **does not fix failing ventricles and causes pulmonary edema in heart failure**.',
             fx: function (s, H) { H.bump(s, 'map', 5, 8, 45); H.bump(s, 'cer', 2, 8, 45); H.bump(s, 'ren', 3, 8, 45); H.off(s, 'spo2', -5, 30); s.flags.overload = true; return 'MABP and both rSO2 values rise slightly for roughly 45 minutes, then settle back. **SpO2 drifts down to about 91%** and the chest X-ray shows **pulmonary edema**.'; } },
           { id: 'observe', label: 'Observe for 30 minutes', short: 'Observe', verdict: 'wrong', mins: 30,
-            why: 'The cause is known, and the renal rSO2 keeps falling while the team waits.', fx: function () { return '**Renal rSO2 is still falling.**'; } }
+            why: 'The cause is known, and the renal rSO2 keeps falling while **the team waits**.', fx: function () { return '**Renal rSO2 is still falling.**'; } }
         ]
       },
       D2: {
@@ -87,28 +87,27 @@
         body: function (s, H) { return 'It is now hour 45. Video EEG was stopped after 24 hours without seizures.' + (s.flags.overload ? ' **Oxygen need has stayed higher** since the earlier fluid bolus and pulmonary edema.' : '') + ' The nurse tells you the baby **keeps having small heart rate drops with big cerebral NIRS drops**.'; },
         rescue: { wrongs: 3, opt: function (s) { return s.flags.eeg ? 'pheno' : 'eeg'; }, say: 'The team steps in.' },
         opts: [
-          { id: 'gas', label: 'Check a blood gas', short: 'Gas', verdict: 'wrong', mins: 15, why: 'The gas does not explain a cerebral rSO2 that keeps dropping in repeated events.', fx: function () { return 'Blood gas: **pH 7.34, pCO2 41 mmHg**. The cerebral trace is unchanged.'; } },
-          { id: 'cxr', label: 'Check endotracheal tube position on X-ray', short: 'Chest X-ray', verdict: 'wrong', mins: 15, once: true, why: 'The tube position is fine, so this does not explain the cerebral rSO2 events.', fx: function () { return 'Chest X-ray: **endotracheal tube in good position**. The cerebral trace is unchanged.'; } },
-          { id: 'lytes', label: 'Check electrolytes', short: 'Lytes', verdict: 'wrong', mins: 15, why: 'The electrolytes do not explain the repeating events.', fx: function () { return 'Electrolytes: **sodium 138 mmol/L, calcium 1.2 mmol/L (ionized), glucose 72 mg/dL**. The cerebral trace is unchanged.'; } },
+          { id: 'gas', label: 'Check a blood gas', short: 'Gas', verdict: 'wrong', mins: 15, why: 'The gas **does not explain a cerebral rSO2 that keeps dropping in repeated events**.', fx: function () { return 'Blood gas: **pH 7.34, pCO2 41 mmHg**. The cerebral trace is unchanged.'; } },
+          { id: 'cxr', label: 'Check endotracheal tube position on X-ray', short: 'Chest X-ray', verdict: 'wrong', mins: 15, once: true, why: 'The tube position is fine, so **this does not explain the cerebral rSO2 events**.', fx: function () { return 'Chest X-ray: **endotracheal tube in good position**. The cerebral trace is unchanged.'; } },
+          { id: 'lytes', label: 'Check electrolytes', short: 'Lytes', verdict: 'wrong', mins: 15, why: 'The electrolytes **do not explain the repeating events**.', fx: function () { return 'Electrolytes: **sodium 138 mmol/L, calcium 1.2 mmol/L (ionized), glucose 72 mg/dL**. The cerebral trace is unchanged.'; } },
           { id: 'eeg', label: 'Restart EEG', short: 'EEG', verdict: 'right', mins: 20, once: 'hide', show: function (s, n) { return n.tried.length >= 2 || !!s.flags.eeg; }, why: 'EEG confirms that each rSO2 dip is a seizure.',
-            fx: function (s) { s.flags.eeg = true; return '**Electrographic seizures are confirmed**: each cerebral rSO2 dip matches a seizure on the EEG.'; }, next: function () { return null; } },
+            fx: function (s) { s.flags.eeg = true; return 'A video EEG is ordered and shows **repeated seizures**: each cerebral rSO2 dip **matches a seizure on the EEG**.'; }, next: function () { return null; } },
           { id: 'pheno', label: 'Give phenobarbital', short: 'Phenobarbital', verdict: 'right', mins: 20, show: function (s) { return !!s.flags.eeg; },
             why: 'Once seizures are confirmed on EEG, phenobarbital treats them.',
             fx: function (s, H) { H.stopSeizures(s, s.t + 20); s.flags.treated = true; return 'Phenobarbital is loaded. **The events stop within about 20 minutes.**'; },
             next: 'D3', cut: { to: CUT3, fx: cut3, line: 'Scene cut to hour 72. Rewarming has started and the most recent creatinine is 2.1 mg/dL.' } },
-          { id: 'observe', label: 'Observe for 30 minutes', short: 'Observe', verdict: 'wrong', mins: 30, why: 'The cerebral rSO2 keeps dropping while the cause goes unfound.', fx: function () { return 'After 30 minutes the **cerebral rSO2 has dipped repeatedly again**. The pattern is unchanged.'; } }
+          { id: 'observe', label: 'Observe for 30 minutes', short: 'Observe', verdict: 'wrong', mins: 30, why: 'The cerebral rSO2 keeps dropping while **the cause goes unfound**.', fx: function () { return 'After 30 minutes the **cerebral rSO2 has dipped repeatedly again**. The pattern is unchanged.'; } }
         ]
       },
       D3: {
         heading: 'Hour 72: rewarming', phase: 'Hour 72: rewarming', title: 'What do we do next?',
-        body: function (s, H) { return 'You notice that the **cerebral NIRS has been drifting down as the baby warms up**. The most recent creatinine is 2.1 mg/dL and every other channel is steady.'; },
-        rescue: { wrongs: 4, opt: 'observe', say: 'Everything is back, so the team stands down.' },
+        body: function (s, H) { return 'You notice that the **cerebral NIRS has been drifting down as the baby is rewarmed**.'; },
         opts: [
-          { id: 'gas', label: 'Check a blood gas', short: 'Gas', verdict: 'wrong', mins: 30, why: 'A slow fall in cerebral rSO2 during rewarming is expected as metabolic demand returns, so the gas changes nothing.', fx: function () { return 'Blood gas: **pH 7.37, pCO2 40 mmHg**. The cerebral rSO2 **keeps drifting down**.'; } },
-          { id: 'echo3', label: 'Order an echo', short: 'Echo', verdict: 'wrong', mins: 30, why: 'Heart function has recovered, so the echo does not explain the drift, which is the expected response to rewarming.', fx: function () { return 'Echo: **improved biventricular function with normal filling**. The cerebral rSO2 keeps drifting down.'; } },
-          { id: 'hus', label: 'Check a head ultrasound', short: 'Head US', verdict: 'wrong', mins: 30, why: 'The study is consistent with the previous one, so the drift does not reflect new brain pathology.', fx: function () { return 'Head ultrasound: **slit-like ventricles, consistent with the previous study**. The cerebral rSO2 keeps drifting down.'; } },
-          { id: 'lytes3', label: 'Check electrolytes', short: 'Lytes', verdict: 'wrong', mins: 30, why: 'The electrolytes do not explain a slow fall that matches rewarming.', fx: function () { return 'Electrolytes: **sodium 140 mmol/L, calcium 1.2 mmol/L (ionized), glucose 80 mg/dL**. The cerebral rSO2 keeps drifting down.'; } },
-          { id: 'eeg3', label: 'Repeat the EEG', short: 'EEG', verdict: 'wrong', mins: 30, why: 'The seizures were treated and the drift is slow, not episodic, so another EEG adds cost without changing management.', fx: function () { return 'EEG: **no electrographic seizures**. The cerebral rSO2 keeps drifting down.'; } },
+          { id: 'gas', label: 'Check a blood gas', short: 'Gas', verdict: 'wrong', mins: 30, once: true, why: 'A slow fall in cerebral rSO2 during rewarming is expected as metabolic demand returns, so **the gas changes nothing**.', fx: function () { return 'Blood gas: **pH 7.37, pCO2 40 mmHg**. The cerebral rSO2 **keeps drifting down**.'; } },
+          { id: 'echo3', label: 'Order an echo', short: 'Echo', verdict: 'wrong', mins: 30, once: true, why: 'Heart function has recovered, so **the echo does not explain the drift, which is the expected response to rewarming**.', fx: function () { return 'Echo: **improved biventricular function with normal filling**. The cerebral rSO2 keeps drifting down.'; } },
+          { id: 'hus', label: 'Check a head ultrasound', short: 'Head US', verdict: 'wrong', mins: 30, once: true, why: 'The study is consistent with the previous one, so **the drift does not reflect new brain pathology**.', fx: function () { return 'Head ultrasound: **slit-like ventricles, consistent with the previous study**. The cerebral rSO2 keeps drifting down.'; } },
+          { id: 'lytes3', label: 'Check electrolytes', short: 'Lytes', verdict: 'wrong', mins: 30, once: true, why: 'The electrolytes **do not explain a slow fall that matches rewarming**.', fx: function () { return 'Electrolytes: **sodium 140 mmol/L, calcium 1.2 mmol/L (ionized), glucose 80 mg/dL**. The cerebral rSO2 keeps drifting down.'; } },
+          { id: 'eeg3', label: 'Repeat the EEG', short: 'EEG', verdict: 'wrong', mins: 30, once: true, why: 'The seizures were treated and the drift is slow, not episodic, so **another EEG adds cost without changing management**.', fx: function () { return 'EEG: **no electrographic seizures**. The cerebral rSO2 keeps drifting down.'; } },
           { id: 'observe', label: 'Do nothing', short: 'Do nothing', verdict: 'right', mins: 60, why: 'The slow fall is the expected response to rewarming, and the trace ends in the same place whether or not tests are sent.',
             fx: function () { return 'As rewarming continues, the cerebral rSO2 **stabilizes at 75%**.'; }, next: 'END' }
         ]

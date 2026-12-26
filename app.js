@@ -40,7 +40,7 @@
     var g = '';
     ORDER.forEach(function (id) {
       var C = CASES[id], m = C.meta, st = store[id], v = st ? st.history[st.history.length - 1].votes : 0, done = st && st.history[st.history.length - 1].done;
-      g += '<a class="case" href="#' + id + '"><span class="num">' + (m.optional ? 'Case ' + m.num + ' (optional extra)' : 'Case ' + m.num) + '</span><h2>' + esc(m.title.replace(/^Case \d: /, '')) + '</h2><span class="sub">' + esc(m.subtitle) + '</span><p>' + esc(m.blurb) + '</p>' +
+      g += '<a class="case tc' + m.num + '" href="#' + id + '"><span class="num">' + (m.optional ? 'Case ' + m.num + ' (optional extra)' : 'Case ' + m.num) + '</span><h2>' + esc(m.title.replace(/^Case \d: /, '')) + '</h2><p>' + esc(m.blurb) + '</p>' +
         '<span class="meta"><span class="tag">' + esc(m.level) + '</span>' + (m.optional ? '<span class="tag">Optional</span>' : '') + '</span>' +
         '<span class="go"><span>' + (done ? 'Played, open again' : v ? 'Resume' : 'Open case') + ' &rarr;</span><span class="prog">' + (done ? 'Complete' : v ? v + ' votes so far' : '') + '</span></span></a>';
     });
@@ -63,7 +63,6 @@
     if (!cur) return;
     var C = cur.C, p = C.prompt(cur.history[0]), m = C.meta;
     var h = '<div class="dbf intro"><div class="hd"><h1>' + esc(m.title) + '</h1></div>' +
-      (m.subtitle ? '<p class="sub">' + esc(m.subtitle) + '</p>' : '') +
       '<div class="card"><h3>Vignette</h3><div class="vig">' + md(p.body) + '</div></div>' +
       '<div class="go"><button class="btn pri" type="button" id="introgo">Start case</button><span class="m">Esc also closes this</span></div></div>';
     var ov = $('intro'); ov.innerHTML = h; ov.hidden = false; ov.scrollTop = 0;
@@ -259,8 +258,7 @@
     var box = $('summary');
     if (!s.done) { box.hidden = true; return; }
     var m = cur.C.summary(s); box.hidden = false;
-    var rate = m.votes ? Math.round(m.observe / m.votes * 100) : 0;
-    var rows = m.rows.concat([['Observe chosen', m.observe + ' of ' + m.votes + ' decisions (' + rate + '%). BOx-II: 20 of 229 events (8.7%)']]);
+    var rows = m.rows;
     box.innerHTML = '<div class="meta">Case complete</div><h2>Case summary</h2><dl><dt>Votes</dt><dd>' + m.votes + '</dd>' +
       rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' +
       (m.note ? '<div class="note">' + esc(m.note) + '</div>' : '') + '<button class="btn pri" type="button" id="sumdebrief">Launch debrief</button>';

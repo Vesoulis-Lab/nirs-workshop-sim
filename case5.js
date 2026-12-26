@@ -5,8 +5,8 @@
   var HOUR0 = 72;
   function hourLabel(t) { return 'Hour ' + Math.round(HOUR0 + t / 60); }
   var meta = {
-    id: 'case5', num: 5, title: 'Case 5: term infant on VA-ECMO', subtitle: 'Falling NIRS, then a left-right split',
-    blurb: 'Optional extra case. Normal vitals on ECMO while NIRS slowly falls, then a new right-sided asymmetry. The echo and the head ultrasound do not come first.',
+    id: 'case5', num: 5, title: 'Case 5: Advanced hemodynamic monitoring during VA-ECMO', subtitle: 'Falling NIRS, then a left-right split',
+    blurb: 'Optional extra case. Normal vitals on ECMO while NIRS slowly falls, then a new right-sided asymmetry. The room can work through the tests and still find the cause.',
     level: 'Advanced', optional: true, hourAt0: HOUR0, startClock: [8, 0], clockWord: 'Hour of life', hasTruth: true, clockLabel: hourLabel,
     channels: [
       { key: 'hr', label: 'Heart rate', short: 'HR', unit: 'beats/min', lo: 110, hi: 210, ticks: [130, 160, 190], color: '--c-hr' },
@@ -20,10 +20,9 @@
       { key: 'ren', label: 'Renal rSO2', short: 'renal rSO2', unit: 'percent', lo: 10, hi: 100, ticks: [25, 50, 75], color: '--c-ren', nirs: true }
     ],
     teaching: [
-      'On ECMO the conventional vitals are partly set by the circuit, so a **slow fall in cerebral and renal rSO2 can be the first sign of a problem** such as tamponade. Pulse pressure was narrow but not zero.',
-      'Normal labs, a normal cannula position and normal vitals **do not exclude a problem while the NIRS keeps falling**. Echo, not more tests, found the effusion.',
-      '**Bilateral cerebral NIRS is useful on ECMO.** A new left-right difference flags a unilateral problem, here a right-sided hemorrhage in an anticoagulated baby.',
-      'Seizures from the same side as the NIRS drop suggest a lesion but do not name it. **The head ultrasound did.** Lowering the anticoagulation does not reverse the bleed: it **reduces the risk of extension**.'
+      'When a patient is on stable VA-ECMO support, **vital signs are heavily influenced by the ECMO support** and provide less insight into underlying physiology. **NIRS can find that hidden physiology**: in this case the **slow fall in cerebral and renal rSO2 was the only sign of the cardiac tamponade**.',
+      'Normal labs, a normal cannula position on X-ray and normal vitals **do not exclude a problem when the NIRS keeps falling**. When things aren\'t adding up, **this is a signal to keep looking**.',
+      'There were **multiple indicators of a unilateral problem**. Seizures from the same side as the NIRS drop suggested a lesion but did not make the diagnosis. **The head ultrasound did.** Lowering the anticoagulation goals does not reverse the bleed but **does reduce the risk of extension** for patients unable to come off ECMO support.'
     ]
   };
   var VIT = ['hr', 'spo2', 'map', 'cer', 'cer2', 'ren'];
@@ -40,15 +39,14 @@
     nodes: {
       D1: {
         heading: 'Day 3: slow NIRS decline', phase: 'Day 3: slow NIRS decline', title: 'The cerebral and renal rSO2 keep falling. What do you do?',
-        body: function (s, H) { return '**42-week infant**, 3.4 kg, meconium aspiration with severe respiratory failure and pulmonary hypertension, on **VA-ECMO** and **3 days old**. Bilateral cerebral and renal NIRS are on. **ECMO flow has been stable.** Over the last 6 hours **both cerebral channels and the renal channel have drifted down**.'; },
-        rescue: { wrongs: 4, opt: 'echo', say: 'The team does a bedside echo.' },
+        body: function (s, H) { return '**42-week infant**, 3.4 kg, meconium aspiration with severe respiratory failure and pulmonary hypertension, now on **VA-ECMO**. Bilateral cerebral and renal NIRS are on. **ECMO flow has been stable** and the circuit looks clean. The nurse calls you to say that **both cerebral channels and the renal channel have drifted down** during her shift.'; },
         opts: [
-          { id: 'cbc', label: 'Check a CBC', short: 'CBC', verdict: 'wrong', mins: 15, once: 'hide', why: 'Hemoglobin is fine and the low platelets are a hint, not an explanation, so the rSO2 decline continues.',
+          { id: 'cbc', label: 'Check a CBC', short: 'CBC', verdict: 'wrong', mins: 15, once: 'hide', why: 'Hemoglobin is fine and the low platelets are a hint, not an explanation, so **the rSO2 decline continues**.',
             fx: function (s) { s.flags.cbc = true; return 'CBC: hemoglobin 14.8 g/dL, **platelets 75 \u00d710\u00b3/\u00b5L**. The decline continues.'; } },
           { id: 'plate1', label: 'Transfuse platelets', short: 'Platelets', verdict: 'wrong', mins: 20, once: true, show: function (s) { return !!s.flags.cbc; },
             why: 'A platelet count of 75 is a hint, not an explanation. Platelets change nothing here and the decline continues.',
             fx: function () { return 'Platelets are transfused. **No change**: the decline continues.'; } },
-          { id: 'cxr', label: 'Check cannula position on X-ray', short: 'Cannula X-ray', verdict: 'wrong', mins: 15, once: 'hide', why: 'The cannulas are in the correct position and the film is unremarkable, so it does not explain the decline.',
+          { id: 'cxr', label: 'Check cannula position on X-ray', short: 'Cannula X-ray', verdict: 'wrong', mins: 15, once: 'hide', why: 'The cannulas are in the correct position and the film is unremarkable, so **it does not explain the decline**.',
             fx: function () { return 'Chest X-ray: **cannula tips in the correct position**, no pneumothorax and no new effusion visible. The decline continues.'; } },
           { id: 'gas', label: 'Check a blood gas', short: 'Gas', verdict: 'wrong', mins: 15, once: 'hide', why: 'The gas is normal and the rSO2 decline continues.', fx: function () { return 'Blood gas: **pH 7.38, pCO2 41 mmHg, pO2 210 mmHg**. The decline continues.'; } },
           { id: 'echo', label: 'Bedside echo', short: 'Echo', verdict: 'right', mins: 20, show: function (s, n) { return n.tried.length >= 2; },
@@ -65,10 +63,10 @@
           { id: 'drain', label: 'Place pericardial drain', short: 'Pericardial drain', verdict: 'right', mins: 30, why: 'Placing a pericardial drain treats the cause, and the NIRS channels recover.',
             fx: function (s, H) { H.set(s, 'cer', [[30, 72]]); H.set(s, 'cer2', [[30, 70]]); H.set(s, 'ren', [[30, 74]]); H.set(s, 'hr', [[30, 160]]); H.set(s, 'map', [[30, 48]]); H.set(s, 'pp', [[30, 14]]); s.flags.drained = true; return 'After the drain is placed the **cerebral and renal rSO2 climb back to baseline** over about 30 minutes and the heart rate eases.'; },
             next: 'D2', cut: { add: 600, fx: bleed, line: 'Scene cut about 10 hours later. The baby has been stable, the ECMO flows are fine and anticoagulation is running.' } },
-          { id: 'bolus', label: 'Give a volume bolus into the circuit', short: 'Bolus', verdict: 'wrong', mins: 30, once: true, why: 'Volume does not relieve the effusion. Any bump is brief.',
+          { id: 'bolus', label: 'Give a volume bolus into the circuit', short: 'Bolus', verdict: 'wrong', mins: 30, once: true, why: 'Volume **does not relieve the effusion**. Any bump is brief.',
             fx: function (s, H) { H.bump(s, 'map', 4, 8, 30); H.bump(s, 'cer', 3, 8, 30); H.bump(s, 'cer2', 3, 8, 30); return 'There is a **transient bump** in the MABP and cerebral rSO2, then both settle back down.'; } },
           { id: 'gas', label: 'Check a blood gas', short: 'Gas', verdict: 'wrong', mins: 15, once: 'hide', why: 'The gas is normal and the effusion is still there.', fx: function () { return 'Blood gas: **pH 7.38, pCO2 41 mmHg, pO2 210 mmHg**.'; } },
-          { id: 'observe', label: 'Observe for 30 minutes', short: 'Observe', verdict: 'wrong', mins: 30, why: 'The cause is known, and the NIRS channels keep falling while the team waits.', fx: function () { return '**All three NIRS channels keep falling.**'; } }
+          { id: 'observe', label: 'Observe for 30 minutes', short: 'Observe', verdict: 'wrong', mins: 30, why: 'The cause is known, and the NIRS channels keep falling while **the team waits**.', fx: function () { return '**All three NIRS channels keep falling.**'; } }
         ]
       },
       D2: {
@@ -76,11 +74,13 @@
         body: function (s, H) { return 'Over the last hour the **right cerebral rSO2 has fallen about 20 points below the left**. The heart rate, MABP, SpO2 and renal rSO2 have not changed.' + (s.n && s.n.tried.length >= 1 ? ' **Neurology calls and says there are seizures coming from the right.**' : ''); },
         rescue: { wrongs: 4, opt: 'us', say: 'The team does the head ultrasound.' },
         opts: [
-          { id: 'cxr', label: 'Check cannula position on X-ray', short: 'Cannula X-ray', verdict: 'wrong', mins: 15, once: 'hide', why: 'The cannulas are in the right spot, so this does not explain the asymmetry.',
+          { id: 'cxr', label: 'Check cannula position on X-ray', short: 'Cannula X-ray', verdict: 'wrong', mins: 15, once: 'hide', why: 'The cannulas are in the right spot, so **this does not explain the asymmetry**.',
             fx: function () { return 'X-ray: **the cannulas are in the right spot**. The right cerebral rSO2 is unchanged.'; } },
-          { id: 'echo2', label: 'Get an echo to look at function and flow', short: 'Echo', verdict: 'wrong', mins: 20, once: true, why: 'Function and flows are fine, so this is a time waster.',
+          { id: 'echo2', label: 'Get an echo to check cardiac function and look for reaccumulation of effusion', short: 'Echo', verdict: 'wrong', mins: 20, once: true, why: 'Function and flows are fine, so **this is a time waster**.',
             fx: function () { return 'Echo: **good function, no recurrent effusion** and good flows. The right cerebral rSO2 is unchanged.'; } },
-          { id: 'cbc', label: 'Check a CBC', short: 'CBC', verdict: 'wrong', mins: 15, once: 'hide', why: 'The platelets are low, which is a hint but not a diagnosis, and the right cerebral rSO2 is unchanged.',
+          { id: 'sensor', label: 'Check and replace the right cerebral NIRS sensor', short: 'New R sensor', verdict: 'wrong', mins: 20, once: true, why: 'Replacing the sensor is a reasonable first thought, but **a sudden left-right split that persists is not artifact**.',
+            fx: function () { return 'The right cerebral sensor is **checked and replaced**. The **right cerebral rSO2 is unchanged** and still well below the left.'; } },
+          { id: 'cbc', label: 'Check a CBC', short: 'CBC', verdict: 'wrong', mins: 15, once: 'hide', why: 'The platelets are low, which is a hint but **not a diagnosis, and the right cerebral rSO2 is unchanged**.',
             fx: function (s) { s.flags.cbc = true; return 'CBC: **platelets 75 \u00d710\u00b3/\u00b5L**. The right cerebral rSO2 is unchanged.'; } },
           { id: 'act', label: 'Check ACT and INR', short: 'ACT and INR', verdict: 'wrong', mins: 15, once: 'hide', why: 'The ACT and INR are a hint of coagulopathy, not a diagnosis of where the problem is.',
             fx: function (s) { s.flags.act = true; return '**ACT is 210 seconds and INR is 2.2.** It is a hint, not a diagnosis, and the right cerebral rSO2 is unchanged.'; } },
@@ -88,9 +88,9 @@
             why: 'The head ultrasound finds a large right parieto-occipital hemorrhage, on the side of the NIRS drop and of the seizures.',
             fx: function (s) { s.flags.us = true; return 'Head ultrasound: **large right parieto-occipital intracranial hemorrhage**.'; }, next: 'D3' },
           { id: 'pheno', label: 'Give phenobarbital', short: 'Phenobarbital', verdict: 'wrong', mins: 20, once: true, show: function (s, n) { return n.tried.length >= 1; },
-            why: 'It stops the seizures but leaves the cause untouched, so the right cerebral rSO2 keeps drifting down.',
+            why: 'It stops the seizures but leaves the cause untouched, so **the right cerebral rSO2 keeps drifting down**.',
             fx: function (s, H) { H.set(s, 'cer2', [[20, H.val(s, 'cer2') - 2]]); return 'The seizures stop, but the **right cerebral rSO2 keeps drifting down**.'; } },
-          { id: 'observe', label: 'Observe for 30 minutes', short: 'Observe', verdict: 'wrong', mins: 30, why: 'The asymmetry persists and the right side drifts lower while the bleed goes untreated.',
+          { id: 'observe', label: 'Observe for 30 minutes', short: 'Observe', verdict: 'wrong', mins: 30, why: 'The asymmetry persists and the right side drifts lower while **the bleed goes untreated**.',
             fx: function (s, H) { H.set(s, 'cer2', [[30, H.val(s, 'cer2') - 3]]); return '**The asymmetry persists** and the right cerebral rSO2 drifts a little lower.'; } }
         ]
       },
@@ -102,11 +102,11 @@
           { id: 'lower', label: 'Decrease the heparin and lower the anticoagulation goals', short: 'Lower anticoagulation', verdict: 'right', mins: 30,
             why: 'The split has already happened. Lowering the heparin and the targets does not undo the bleed, but it **reduces the risk of extension**.',
             fx: function (s, H) { s.flags.lowered = true; return 'The team lowers the heparin and the anticoagulation goals to **reduce the risk of the bleed extending**. The traces do not change: the split has already happened.'; }, next: 'END' },
-          { id: 'plate', label: 'Transfuse platelets', short: 'Platelets', verdict: 'wrong', mins: 15, once: true, why: 'Platelets change nothing here. The anticoagulation is what needs to change.',
+          { id: 'plate', label: 'Transfuse platelets', short: 'Platelets', verdict: 'wrong', mins: 15, once: true, why: 'Platelets change **nothing here**. The anticoagulation is what needs to change.',
             fx: function () { return '**No change** in the right cerebral rSO2 or anything else.'; } },
-          { id: 'cbc', label: 'Check a CBC', short: 'CBC', verdict: 'wrong', mins: 15, once: 'hide', why: 'The CBC does not change the next step.', fx: function () { return 'CBC: **platelets 75 \u00d710\u00b3/\u00b5L**. Nothing changes.'; } },
-          { id: 'act', label: 'Check ACT and INR', short: 'ACT and INR', verdict: 'wrong', mins: 15, once: 'hide', why: 'The coagulopathy is already clear from the setting, and the ACT does not change the next step.', fx: function () { return '**ACT 210 seconds and INR 2.2.** Nothing changes.'; } },
-          { id: 'ecmo', label: 'Perform clamp trial to assess ability to come off ECMO', short: 'Clamp trial', verdict: 'wrong', mins: 30, once: true, why: 'The baby still needs ECMO and decompensates during the trial, so this is not an option.',
+          { id: 'cbc', label: 'Check a CBC', short: 'CBC', verdict: 'wrong', mins: 15, once: 'hide', why: 'The CBC **does not change the next step**.', fx: function () { return 'CBC: **platelets 75 \u00d710\u00b3/\u00b5L**. Nothing changes.'; } },
+          { id: 'act', label: 'Check ACT and INR', short: 'ACT and INR', verdict: 'wrong', mins: 15, once: 'hide', why: 'The coagulopathy is already clear from the setting, and the ACT **does not change the next step**.', fx: function () { return '**ACT 210 seconds and INR 2.2.** Nothing changes.'; } },
+          { id: 'ecmo', label: 'Perform clamp trial to assess ability to come off ECMO', short: 'Clamp trial', verdict: 'wrong', mins: 30, once: true, why: 'The baby still needs ECMO and decompensates during the trial, so **this is not an option**.',
             fx: function (s, H) { H.bump(s, 'hr', 25, 8, 40); H.bump(s, 'map', -10, 8, 40); return '**The baby cannot tolerate the clamp trial**: the heart rate climbs and the MABP falls, and support is resumed.'; } },
           { id: 'observe', label: 'Observe for 30 minutes', short: 'Observe', verdict: 'wrong', mins: 30, why: 'The asymmetry persists and the right side drifts lower.',
             fx: function (s, H) { H.set(s, 'cer2', [[30, H.val(s, 'cer2') - 3]]); return '**The asymmetry persists** and the right cerebral rSO2 drifts lower.'; } }

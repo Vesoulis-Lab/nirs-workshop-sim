@@ -4,12 +4,12 @@
   var S = root.Sim || require('./sim.js');
   var CAT = {
     place_both: { v: 'right', why: 'Both channels together show the cerebral fall is larger than the renal one, which points to two causes: anemia lowers both, hypocarbia only the brain.' },
-    place_cerebral: { v: 'wrong', why: 'The cerebral sensor shows the fall, but with no renal channel to compare it with you cannot see that two different causes are at work.' },
-    labs_first: { v: 'wrong', why: 'The labs are useful, but with no NIRS on you cannot see the brain or kidney, or whether treatment is working.' },
+    place_cerebral: { v: 'wrong', why: 'The cerebral sensor shows the fall, but **with no renal channel to compare it with you cannot see that two different causes are at work**.' },
+    labs_first: { v: 'wrong', why: 'The labs are useful, but **with no NIRS on you cannot see the brain or kidney, or whether treatment is working**.' },
     gas: { v: 'right', why: 'The gas shows hypocarbia, which lowers cerebral rSO2 only.' },
     cbc: { v: 'right', why: 'The CBC shows anemia, which lowers both cerebral and renal rSO2.' },
     fio2: { v: 'wrong', why: 'SpO2 was already normal. Extra oxygen lifts rSO2 a little but fixes neither cause.' },
-    bolus: { v: 'wrong', why: 'MABP was not the problem, so volume changes nothing about the rSO2.' },
+    bolus: { v: 'wrong', why: 'MABP was not the problem, so **volume changes nothing about the rSO2**.' },
     observe: { v: 'wrong', why: '' },
     vent: { v: 'right', why: 'Correcting the PaCO2 restores the cerebral deficit that hypocarbia caused.' },
     transfuse: { v: 'right', why: 'Red cells fix the anemia, the cause of the renal deficit and half of the cerebral one.' }
@@ -19,7 +19,7 @@
   var SHORT = { place_both: 'NIRS on', place_cerebral: 'NIRS on', labs_first: 'Labs', gas: 'Gas', cbc: 'CBC', auto_labs: 'Labs', fio2: 'FiO2 up', bolus: 'Bolus', observe: 'Observe', vent: 'Vent', transfuse: 'Transfuse' };
 
   var meta = {
-    id: 'case1', num: 1, title: 'Case 1: 28-week infant, day 3', subtitle: 'Falling cerebral rSO2 with stable vitals',
+    id: 'case1', num: 1, title: 'Case 1: A preterm infant with hidden problems', subtitle: 'Falling cerebral rSO2 with stable vitals',
     blurb: 'A 28-weeker whose nurse says she "looks different" while every vital sign is normal. Two hidden causes, two partial fixes.',
     level: 'Beginner', optional: false, hourAt0: null, startClock: [7, 0], zeroLabel: 'nurse call', clockWord: 'Since nurse call', hasTruth: true,
     channels: [
