@@ -251,7 +251,7 @@
     else if (stageKey(s) !== before) { s.wrongStage = 0; s.observeStage = 0; }
     // Forced help after two unhelpful tries while a lab is still missing.
     var st = stageOf(s);
-    if (wrong && s.wrongStage >= 2 && (st === 'workup' || st === 'manage') && (!s.gas || !s.cbc)) {
+    if (wrong && s.wrongStage >= 3 && (st === 'workup' || st === 'manage') && (!s.gas || !s.cbc)) {
       var startAuto = s.t;
       s.gas = true; s.cbc = true;
       s.t = Math.min(T_MAX, s.t + 15);

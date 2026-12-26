@@ -13,7 +13,7 @@
   --bg:#0d1118; --panel:#141a24; --panel-2:#1a2230; --line:#263042; --hover:#171f2c; --opt-hover:#1d2a3f;
   --pri:#1e3a5f; --pri-line:#2c5a93; --overlay:#0d1118; --dim:rgba(13,17,24,.78); --focus:#338ced; --stem:#e3b341;
   --text:#e8edf5; --muted:#9aa6b8; --accent:#338ced; --ok:#3fb950; --warn:#e3b341;
-  --c-hr:#0aac23; --c-spo2:#338ced; --c-map:#eb6263; --c-cer:#9887ef; --c-ren:#e76624;
+  --c-hr:#0aac23; --c-spo2:#338ced; --c-spo2b:#8fd0ff; --c-map:#eb6263; --c-sbp:#f2a2a2; --c-dbp:#b94a4b; --c-cer:#9887ef; --c-cer2:#d6ceff; --c-ren:#e76624;
   --display:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
   color-scheme:dark;
@@ -22,7 +22,7 @@
   --bg:#eef1f6; --panel:#ffffff; --panel-2:#f2f5fa; --line:#c9d2e0; --hover:#f4f8fd; --opt-hover:#e6f0fc;
   --pri:#dbeafe; --pri-line:#7fb0ee; --overlay:#eef1f6; --dim:rgba(255,255,255,.8); --focus:#1f6fd1; --stem:#9a6a00;
   --text:#16202e; --muted:#546275; --accent:#1f6fd1; --ok:#1a7f37; --warn:#9a6a00;
-  --c-hr:#12781f; --c-spo2:#1f6fd1; --c-map:#c93a3b; --c-cer:#6a4fd0; --c-ren:#b8500f;
+  --c-hr:#12781f; --c-spo2:#1f6fd1; --c-spo2b:#0a2f73; --c-map:#c93a3b; --c-sbp:#e58a8b; --c-dbp:#8f2222; --c-cer:#6a4fd0; --c-cer2:#2f1b8a; --c-ren:#b8500f;
   color-scheme:light;
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -61,7 +61,7 @@ button{font:inherit}
 .btn.pri{background:var(--pri);border-color:var(--pri-line)}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;min-height:0}
 .stage{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;min-height:0}
-.rrow{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:10px;align-items:stretch}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) 184px;gap:10px;align-items:stretch}
 .clockcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 10px}
 .clockcard svg{width:84px;height:84px}
 .clockcard .face{fill:var(--panel-2);stroke:var(--muted);stroke-width:2}
@@ -70,7 +70,7 @@ button{font:inherit}
 .clockcard .mh{stroke:var(--text);stroke-width:3;stroke-linecap:round}
 .clockcard .hub{fill:var(--accent)}
 .clockcard .dig{font-family:var(--mono);font-size:20px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.1}
-.clockcard .el{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.clockcard .el{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .intro .hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .intro h1{margin:0;font-size:30px}
 .intro .sub{color:var(--muted);font-size:18px;margin:0}
@@ -110,7 +110,11 @@ button{font:inherit}
 .card .meta{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:8px}
 #decision{border:2px solid var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
 #decision b{font-weight:700;color:var(--text);background:color-mix(in srgb,var(--stem) 20%,transparent);border-radius:3px;padding:0 2px}
-.banner .txt b{font-weight:700}
+.banner .txt b{font-weight:700;background:color-mix(in srgb,var(--stem) 20%,transparent);border-radius:3px;padding:0 2px}
+.lab .multi{display:flex;flex-direction:column;gap:0}
+.lab .mv{display:flex;align-items:center;gap:8px}
+.lab .mv .mn{font-size:14px;color:var(--muted);min-width:46px}
+.lab .mv .val{font-size:22px;line-height:1.05}
 .opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .opt{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--text);background:var(--panel-2);border:1.5px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:8px;padding:10px 12px;cursor:pointer}
 .opt:hover:not([disabled]){border-color:var(--accent);background:var(--opt-hover)}
@@ -186,7 +190,7 @@ button{font:inherit}
     <div class="tags"><span class="tag">Pick an option with the mouse or keys 1 to 9</span><span class="tag">U undo</span><span class="tag">R restart</span><span class="tag">D debrief</span><span class="tag">B back to cases</span><span class="tag">L light or dark</span><button class="btn themebtn" type="button" data-theme-toggle>Light mode</button></div>
   </header>
   <div class="grid" id="grid"></div>
-  <footer class="foot"><span id="build">Build 2026-12-26 07:11 CT</span><span>Cases link directly: #case1 to #case5</span></footer>
+  <footer class="foot"><span id="build">Build 2026-12-26 08:28 CT</span><span>Cases link directly: #case1 to #case5</span></footer>
 </section>
 
 <div class="app" id="player" hidden>

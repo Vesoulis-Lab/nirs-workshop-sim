@@ -73,19 +73,26 @@
 
   /* ---------- monitor rows ---------- */
   function buildRows() {
-    var s = state(), C = cur.C, keys = C.meta.channels.filter(function (c) { return C.rowShown(s, c.key); });
-    var sig = cur.id + '|' + keys.map(function (c) { return c.key; }).join(',');
+    var s = state(), C = cur.C, keys = C.meta.channels.filter(function (c) { return !c.merge && !c.hidden && C.rowShown(s, c.key); });
+    var sig = cur.id + '|' + keys.map(function (c) { return c.key + kidsOf(c.key).filter(function (k) { return C.rowShown(s, k.key); }).map(function (k) { return '+' + k.key; }).join(''); }).join(',');
     if (sig === rowSig) return false;
     rowSig = sig;
     var m = $('monitor'), h = '';
     keys.forEach(function (c) {
-      h += '<div class="row" data-ch="' + c.key + '"><div class="lab"><div class="nm"><span class="sw" style="background:var(' + c.color + ')"></span>' + esc(c.label) + '</div><div class="val" id="v-' + c.key + '">--</div><div class="un">' + esc(c.unit) + '</div>' + (c.thr != null ? '<div class="thr"><i></i>threshold ' + c.thr + '</div>' : '') + '</div><div class="cv"><canvas></canvas></div></div>';
+      var kids = kidsOf(c.key).filter(function (k) { return C.rowShown(s, k.key); }), lab = '';
+      if (kids.length) {
+        lab = '<div class="multi">';
+        [c].concat(kids).forEach(function (q) { lab += '<div class="mv"><span class="sw" style="background:var(' + q.color + ')"></span><span class="mn">' + esc(q.tag || q.label) + '</span><span class="val" id="v-' + q.key + '">--</span></div>'; });
+        lab += '</div>';
+      } else lab = '<div class="nm"><span class="sw" style="background:var(' + c.color + ')"></span>' + esc(c.label) + '</div><div class="val" id="v-' + c.key + '">--</div><div class="un">' + esc(c.unit) + '</div>';
+      h += '<div class="row" data-ch="' + c.key + '"><div class="lab">' + (kids.length ? '<div class="nm">' + esc(c.group || c.label) + ', ' + esc(c.unit) + '</div>' : '') + lab + '</div><div class="cv"><canvas></canvas></div></div>';
     });
     h += '<div class="axis"><div></div><div class="cv" id="axiscv"><canvas></canvas></div></div>';
     m.innerHTML = h;
     m.style.gridTemplateRows = 'repeat(' + keys.length + ',minmax(54px,1fr)) 86px';
     return true;
   }
+  function kidsOf(key) { return cur.C.meta.channels.filter(function (c) { return c.merge === key; }); }
   function chMeta(key) { return cur.C.meta.channels.filter(function (c) { return c.key === key; })[0]; }
 
   /* ---------- drawing ---------- */
@@ -126,17 +133,23 @@
       var ty = Y(ch.thr); g.strokeStyle = text; g.globalAlpha = 0.75; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(padL, ty); g.lineTo(w - padR, ty); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
       g.fillStyle = text; g.textAlign = 'left'; g.font = '600 15px ' + css('--mono'); g.fillText(String(ch.thr), w - padR + 8, ty); g.font = '15px ' + css('--mono');
     }
+    var plotW = 1.6;
     function plot(arr, dashed) {
-      g.lineWidth = 1.6; g.lineJoin = 'round'; g.strokeStyle = col; g.setLineDash(dashed ? [5, 4] : []); g.beginPath();
+      g.lineWidth = plotW; g.lineJoin = 'round'; g.strokeStyle = col; g.setLineDash(dashed ? [5, 4] : []); g.beginPath();
       var first = true;
       for (var i = 0; i <= lastIdx; i++) {
         var t = sr.t[i]; if (t < t0 || t > tEnd) continue;
+        if (arr[i] == null) { first = true; continue; }
         var xx = X(t), yy = Y(arr[i]); if (first) { g.moveTo(xx, yy); first = false; } else g.lineTo(xx, yy);
       }
       g.stroke(); g.setLineDash([]);
     }
     if (avail) {
-      plot(sr[ch.key], false);
+      kidsOf(ch.key).forEach(function (k) {
+        if (!C.rowShown(s, k.key)) return;
+        var sc = col, sw = g.lineWidth; col = css(k.color); plotW = k.lw || 1.6; plot(sr[k.key], false); col = sc;
+      });
+      plotW = 2; plot(sr[ch.key], false);
       if (showTruth && ch.nirs && sr.truth[ch.key]) { g.globalAlpha = 0.5; g.strokeStyle = text; plot(sr.truth[ch.key], true); g.globalAlpha = 1; }
     } else {
       g.fillStyle = muted; g.textAlign = 'center'; g.font = '14px ' + css('--display');
@@ -191,10 +204,12 @@
     var lastIdx = Math.max(0, Math.min(sr.last, Math.floor((tEnd - sr.t[0]) / STEP)));
     document.querySelectorAll('#monitor .row').forEach(function (row) {
       var ch = chMeta(row.dataset.ch); drawChannel(row, ch, s, sr, tEnd, lastIdx);
-      var el = $('v-' + ch.key);
-      if (!C.hasSensor(s, ch.key)) { el.textContent = '--'; el.style.color = css('--muted'); return; }
-      el.textContent = String(Math.round(lastAvg(sr[ch.key], sr.art[ch.key], lastIdx)));
-      el.style.color = css(ch.color);
+      [ch].concat(kidsOf(ch.key)).forEach(function (q) {
+        var el = $('v-' + q.key); if (!el) return;
+        if (!C.hasSensor(s, q.key)) { el.textContent = '--'; el.style.color = css('--muted'); return; }
+        el.textContent = String(Math.round(lastAvg(sr[q.key], sr.art[q.key], lastIdx)));
+        el.style.color = css(q.color);
+      });
     });
     drawAxis(s, tEnd);
     $('clock').textContent = C.clockLabel(tEnd);
@@ -231,7 +246,7 @@
       var k = vcls(r.verdict);
       res.className = 'card banner ' + k;
       res.innerHTML = '<div class="vh"><span class="ico">' + ICON[k] + '</span><div><div class="ttl">' + esc(r.title) + '</div>' + (VLABEL[k] ? '<div class="vl">' + VLABEL[k] + '</div>' : '') + '<div class="mins">' + Math.round(r.minutes) + ' min pass</div></div></div>' +
-        '<div><div class="txt">' + md(r.text) + '</div>' + (r.scene ? '<div class="scene">' + esc(r.scene) + '</div>' : '') + '</div>';
+        '<div><div class="txt">' + md(r.text) + '</div>' + (r.scene ? '<div class="scene">' + md(r.scene) + '</div>' : '') + '</div>';
     } else {
       res.className = 'card banner empty';
       res.innerHTML = '<div class="vh"><div><div class="ttl">What happened</div></div></div><div class="txt">The result of each decision appears here. A green border with a check means the right call; a gold border with a warning triangle means it was not the right next step.</div>';

@@ -6,7 +6,7 @@
   var STEP = 0.5, T_MIN = -360, LOOK = 560;
   var BASE_NOISE = { // slow sd, fast sd, ar1 phi
     hr: [3, 1.2, 0.98], spo2: [0.5, 0.4, 0.9], spo2b: [0.5, 0.4, 0.9], map: [1.2, 0.5, 0.985],
-    cer: [1.5, 0.7, 0.99], cer2: [1.5, 0.7, 0.99], ren: [2.2, 1.4, 0.985]
+    cer: [1.5, 0.7, 0.99], cer2: [1.5, 0.7, 0.99], ren: [2.2, 1.4, 0.985], pp: [0.3, 0.2, 0.98], sbp: [0.01, 0.6, 0.5], dbp: [0.01, 0.6, 0.5]
   };
   var NIRS = { cer: 1, cer2: 1, ren: 1 };
 
@@ -120,6 +120,7 @@
     H.bump = function (s, ch, dv, rise, fall, at) { s.over.push({ k: 'bump', ch: ch, t0: at == null ? s.t : at, dv: dv, rise: rise, fall: fall }); };
     H.seizures = function (s, t0, seed) { s.over.push({ k: 'sz', t0: t0, t1: null, seed: seed || 3 }); };
     H.stopSeizures = function (s, t1) { s.over.forEach(function (o) { if (o.k === 'sz' && o.t1 == null) o.t1 = t1; }); };
+    H.jag = function (s, ch, t0, t1, amp) { s.over.push({ k: 'jag', ch: ch, t0: t0, t1: t1, amp: amp, seed: Math.round(t0) }); };
     H.swing = function (s, t0, amp, per) { s.over.push({ k: 'swing', t0: t0, amp: amp, per: per || 55, tSteady: null }); };
     H.steady = function (s, t) { s.over.forEach(function (o) { if (o.k === 'swing') o.tSteady = t; }); };
     H.now = function (s, ch) { return avgLast(series(s), ch); };
@@ -148,10 +149,10 @@
       var i1 = Math.min(nz.N - 1, Math.round((s.t - T_MIN) / STEP)), i0 = Math.max(0, i1 - Math.round(LOOK / STEP)), n = i1 - i0 + 1;
       var o = { t: new Array(n), last: n - 1, i0: i0, art: {}, truth: {} }, k, i, j;
       def.meta.channels.forEach(function (c) { o[c.key] = new Array(n); o.truth[c.key] = new Array(n); if (NIRS[c.key]) o.art[c.key] = new Array(n); });
-      var swing = s.over.filter(function (q) { return q.k === 'swing'; }), sz = s.over.filter(function (q) { return q.k === 'sz'; });
+      var jag = s.over.filter(function (q) { return q.k === 'jag'; }), swing = s.over.filter(function (q) { return q.k === 'swing'; }), sz = s.over.filter(function (q) { return q.k === 'sz'; });
       for (i = i0; i <= i1; i++) {
         j = i - i0;
-        var t = T_MIN + i * STEP; o.t[j] = t;
+        var t = T_MIN + i * STEP; o.t[j] = t; var hid = s.hideBefore != null && t < s.hideBefore;
         var sw = 0;
         swing.forEach(function (q) {
           if (t < q.t0) return;
@@ -165,6 +166,8 @@
           if (key === 'cer' || key === 'cer2') { var cs = 0; sz.forEach(function (q) { cs += seizureAt(q, t, 'cer'); }); v += cs + 1.4 * sw; tv += cs + 1.4 * sw; if (cs && v > 95) v = 95; }
           if (key === 'hr') { sz.forEach(function (q) { v += seizureAt(q, t, 'hr'); }); }
           v += nk.slow[i] + nk.fast[i];
+          jag.forEach(function (q) { if (q.ch === key && t >= q.t0 && t <= q.t1) { var f = Math.sin(Math.PI * (t - q.t0) / (q.t1 - q.t0)); v += q.amp * (0.4 + f) * (2 * hash(i, q.seed) - 1); } });
+          if (c.derive) { var base = o[c.derive.of][j], ppv = o[c.derive.pp][j]; v = base + c.derive.k * ppv + nk.fast[i]; tv = o.truth[c.derive.of][j] + c.derive.k * o.truth[c.derive.pp][j]; }
           if (key === 'hr') v -= dip * 1.6;
           if (key === 'spo2' || key === 'spo2b') v -= dip;
           if (key === 'cer' || key === 'cer2') v -= cerDip;
@@ -174,6 +177,7 @@
             v = Math.max(15, v); tv = Math.max(15, tv);
           }
           if (key === 'spo2' || key === 'spo2b') { v = Math.max(60, Math.min(100, v)); tv = Math.min(100, tv); }
+          if (hid) { v = null; tv = null; }
           o[key][j] = v; o.truth[key][j] = tv;
         });
       }
