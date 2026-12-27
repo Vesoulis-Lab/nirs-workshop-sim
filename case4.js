@@ -118,7 +118,7 @@
         opts: [
           { id: 'keep', label: 'Keep weaning FiO2', short: 'Keep weaning FiO2', verdict: 'wrong', mins: 60, once: true,
             why: 'The NIRS already showed the baby was not tolerating the wean. Pushing on loses more perfusion before the SpO2 or MABP react.',
-            fx: function (s, H) { s.flags.pushed = true; H.set(s, 'ren', [[60, 22]]); H.set(s, 'cer', [[60, 55]]); H.set(s, 'spo2b', [[60, 74]]); H.set(s, 'hr', [[60, 176]]); H.set(s, 'spo2', [[60, 92]]); return 'FiO2 comes down toward 60%. **The renal rSO2 falls further, to about 22%**, the **post-ductal split opens and widens to about 20 points**, the cerebral rSO2 falls, the heart rate rises and the pre-ductal SpO2 finally dips. **Nothing has been restored yet.**'; } },
+            fx: function (s, H) { s.flags.pushed = true; H.set(s, 'ren', [[60, 22]]); H.set(s, 'cer', [[60, 55]]); H.set(s, 'spo2b', [[60, 74]]); H.set(s, 'hr', [[60, 176]]); H.set(s, 'spo2', [[60, 92]]); return 'FiO2 comes down toward 60%. **The renal rSO2 falls further, to about 22%**, the **post-ductal split opens and widens to about 20 points**, the cerebral rSO2 falls, the heart rate rises and the pre-ductal SpO2 finally dips. **Nothing has been restored yet.** Pulmonary hypertension is driving it: the PDA shunt is **right-to-left**.'; } },
           { id: 'restore', label: 'Return to FiO2 100% and nitric oxide 20 ppm', short: 'Restore support', verdict: 'right', mins: 75,
             why: 'Stopping the wean and returning to full support reverses the deterioration. The NIRS showed the baby could not tolerate the wean.',
             fx: function (s, H) { restore(s, H, 75); s.flags.restored = true; return 'The team returns support to **FiO2 100% and nitric oxide 20 ppm**. The traces recover and the baby is stable again on full support.'; },
@@ -128,10 +128,10 @@
             fx: function (s, H) { H.off(s, 'hr', 8, 15); H.off(s, 'map', 3, 15); return 'The **heart rate rises about 8 beats/min** and the MABP about 3 mmHg. The **renal rSO2 is no better**.'; } },
           { id: 'echo3', label: 'Repeat echocardiogram', short: 'Repeat echo', verdict: 'wrong', mins: 20, once: true,
             why: 'Not harmful, but **it confirms what the NIRS had already shown, and the next step does not depend on it**.',
-            fx: function () { return 'Echo: **worsening biventricular function** and a persistent left-to-right shunt. The renal rSO2 is unchanged.'; } },
+            fx: function () { return 'Echo: **worsening biventricular function** and persistent pulmonary hypertension, with the PDA shunt still **right-to-left**. The renal rSO2 is unchanged.'; } },
           { id: 'observe', label: 'Hold here and observe', short: 'Hold and observe', verdict: 'wrong', mins: 45,
             why: 'Holding at the same settings **does not fix the problem: the renal rSO2 stays low and keeps drifting down**.',
-            fx: function (s, H) { H.set(s, 'ren', [[45, 31]]); H.set(s, 'cer', [[45, 59]]); H.set(s, 'spo2b', [[45, 89]]); H.set(s, 'hr', [[45, 171]]); return 'After 45 minutes at FiO2 80% and nitric oxide 5 ppm the **renal rSO2 is still drifting down**, and a **small split of about 5 points** starts to show.'; } }
+            fx: function (s, H) { H.set(s, 'ren', [[45, 31]]); H.set(s, 'cer', [[45, 59]]); H.set(s, 'spo2b', [[45, 89]]); H.set(s, 'hr', [[45, 171]]); return 'After 45 minutes at FiO2 80% and nitric oxide 5 ppm the **renal rSO2 is still drifting down**, and a **small split of about 5 points** starts to show, as the PDA shunt turns **right-to-left** again.'; } }
         ]
       },
       D4b: {

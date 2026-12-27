@@ -81,7 +81,7 @@
       var kids = kidsOf(c.key).filter(function (k) { return C.rowShown(s, k.key); }), lab = '';
       if (kids.length) {
         lab = '<div class="multi">';
-        [c].concat(kids).forEach(function (q) { lab += '<div class="mv"><span class="sw" style="background:var(' + q.color + ')"></span><span class="mn">' + esc(q.tag || q.label) + '</span><span class="val" id="v-' + q.key + '">--</span></div>'; });
+        [c].concat(kids).map(function (q, i) { return { q: q, i: i }; }).sort(function (a, b) { return ((a.q.rowOrder || 0) - (b.q.rowOrder || 0)) || (a.i - b.i); }).map(function (o) { return o.q; }).forEach(function (q) { lab += '<div class="mv"><span class="sw" style="background:var(' + q.color + ')"></span><span class="mn">' + esc(q.tag || q.label) + '</span><span class="val" id="v-' + q.key + '">--</span></div>'; });
         lab += '</div>';
       } else lab = '<div class="nm"><span class="sw" style="background:var(' + c.color + ')"></span>' + esc(c.label) + '</div><div class="val" id="v-' + c.key + '">--</div><div class="un">' + esc(c.unit) + '</div>';
       h += '<div class="row" data-ch="' + c.key + '"><div class="lab">' + (kids.length ? '<div class="nm">' + esc(c.group || c.label) + ', ' + esc(c.unit) + '</div>' : '') + lab + '</div><div class="cv"><canvas></canvas></div></div>';

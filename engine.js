@@ -28,6 +28,17 @@
         nz.art[c.key] = m;
       }
     });
+    // Real-recording texture (signals.js) replaces the simple noise when it is loaded; the draws above still happen so the
+    // artifact and desaturation timing do not change.
+    if (root.NirsSignals && root.NirsSignals.ready()) {
+      var keys = def.meta.channels.map(function (c) { return c.key; }), sg = root.NirsSignals.make(def.seed, keys, N, STEP, def.noiseScale), z = new Float32Array(N);
+      def.meta.channels.forEach(function (c) {
+        var g = sg[c.key];
+        if (!g) return;
+        nz.ch[c.key] = c.derive ? { slow: z, fast: g.res } : { slow: g.dev, fast: z };
+      });
+      nz.q = root.NirsSignals.DISPLAY_Q;
+    }
     if (def.desats) {
       var d = new Float32Array(N), t = T_MIN + 10 + rng() * 20, i2;
       while (t < def.tMax - 5) {
@@ -177,6 +188,7 @@
             v = Math.max(15, v); tv = Math.max(15, tv);
           }
           if (key === 'spo2' || key === 'spo2b') { v = Math.max(60, Math.min(100, v)); tv = Math.min(100, tv); }
+          if (nz.q && nz.q[key] && !(NIRS[key] && nz.art[key][i])) v = Math.round(v / nz.q[key]) * nz.q[key];   // monitors display whole numbers
           if (hid) { v = null; tv = null; }
           o[key][j] = v; o.truth[key][j] = tv;
         });

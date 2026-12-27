@@ -67,6 +67,12 @@
     }
     drops(nz.artC, 3);
     drops(nz.artR, 4);
+    // Real-recording texture replaces the simple noise when it is loaded (the draws above still happen, so event timing is unchanged).
+    if (root.NirsSignals && root.NirsSignals.ready()) {
+      var ks = ['hr', 'spo2', 'map', 'cer', 'ren'], sg = root.NirsSignals.make(seed, ks, N, STEP, null);
+      ks.forEach(function (k) { if (sg[k]) nz[k] = { slow: sg[k].dev, fast: new Float32Array(N) }; });
+      nz.q = true;
+    }
     return nz;
   }
   var NOISE = buildNoise(7);
@@ -98,11 +104,14 @@
       var cer = cerTrue + NOISE.cer.slow[i] + NOISE.cer.fast[i] - cerDip;
       var ren = renTrue + NOISE.ren.slow[i] + NOISE.ren.fast[i] - cerDip * 0.4;
       if (NOISE.artC[i]) cer -= 22;
+      else if (NOISE.q) cer = Math.round(cer);
       if (NOISE.artR[i]) ren -= 24;
+      else if (NOISE.q) ren = Math.round(ren);
       o.t.push(t);
-      o.hr.push(148 + 6 * e.a + NOISE.hr.slow[i] + NOISE.hr.fast[i] - dip * 1.6);
-      o.spo2.push(Math.max(70, Math.min(100, 94.5 + 4 * e.f + NOISE.spo2.slow[i] + NOISE.spo2.fast[i] - dip)));
-      o.map.push(34 + 9 * e.b + NOISE.map.slow[i] + NOISE.map.fast[i]);
+      var Q = NOISE.q ? Math.round : function (x) { return x; };       // monitors show whole numbers
+      o.hr.push(Q(148 + 6 * e.a + NOISE.hr.slow[i] + NOISE.hr.fast[i] - dip * 1.6));
+      o.spo2.push(Q(Math.max(70, Math.min(100, 94.5 + 4 * e.f + NOISE.spo2.slow[i] + NOISE.spo2.fast[i] - dip))));
+      o.map.push(Q(34 + 9 * e.b + NOISE.map.slow[i] + NOISE.map.fast[i]));
       o.cer.push(cer);
       o.ren.push(ren);
       o.trueCer.push(cerTrue);
@@ -222,7 +231,7 @@
         break;
       case 'bolus':
         s.bolusUsed = true; s.ev.bolus = start; dur = 30; label = 'Fluid bolus';
-        text = 'Normal saline 10 mL/kg. **MABP rises, then slowly settles back** to where it started. The rSO2 values barely change.';
+        text = 'Normal saline 10 mL/kg. **MABP rises, then slowly settles back** to where it started.' + (s.nirs === 'none' ? ' Nothing else on the monitor changes.' : ' The rSO2 values barely change.');
         break;
       case 'observe':
         dur = 30; label = 'Observed 30 min';
@@ -230,7 +239,8 @@
         break;
       case 'vent':
         s.fixedVent = true; s.ev.vent = start; dur = 30; label = 'Minute ventilation decreased';
-        if (s.fixedHb) text = 'Minute ventilation decreased and PaCO2 comes back up. **Cerebral rSO2 returns to baseline.**';
+        if (s.nirs === 'none') text = 'Minute ventilation decreased and **PaCO2 comes back up**. Nothing on the conventional monitor changes.';
+        else if (s.fixedHb) text = 'Minute ventilation decreased and PaCO2 comes back up. **Cerebral rSO2 returns to baseline.**';
         else {
           text = 'Minute ventilation decreased and PaCO2 comes back up. **Cerebral rSO2 climbs part of the way** and levels off.';
           if (s.nirs === 'both') text += ' Renal rSO2 does not change.';
@@ -238,8 +248,11 @@
         break;
       case 'transfuse':
         s.fixedHb = true; s.ev.transfuse = start; dur = 45; label = 'Transfused';
-        text = s.fixedVent ? 'Red cells transfused. **Cerebral rSO2 returns to baseline.**' : 'Red cells transfused. **Cerebral rSO2 improves part of the way.**';
-        if (s.nirs === 'both') text += ' **Renal rSO2 recovers fully.**';
+        if (s.nirs === 'none') text = 'Red cells transfused. **The anemia is corrected.** Nothing on the conventional monitor changes.';
+        else {
+          text = s.fixedVent ? 'Red cells transfused. **Cerebral rSO2 returns to baseline.**' : 'Red cells transfused. **Cerebral rSO2 improves part of the way.**';
+          if (s.nirs === 'both') text += ' **Renal rSO2 recovers fully.**';
+        }
         break;
       default:
         throw new Error('unknown action ' + id);
@@ -262,7 +275,7 @@
     if (s.fixedVent && s.fixedHb) {
       s.t = Math.min(T_MAX, s.t + 30);
       s.done = true; s.endT = s.t;
-      text += ' **Both problems are now corrected** and cerebral and renal rSO2 are back to baseline. Case complete.';
+      text += ' **Both problems are now corrected**' + (s.nirs === 'both' ? ' and cerebral and renal rSO2 are back to baseline' : s.nirs === 'cerebral' ? ' and the cerebral rSO2 is back to baseline' : '') + '. Case complete.';
     }
     s.lastResult = { title: label, text: text, minutes: s.t - start };
     return s;

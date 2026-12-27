@@ -13,8 +13,8 @@
       { key: 'spo2', label: 'SpO2', short: 'SpO2', unit: 'percent', lo: 80, hi: 100, ticks: [85, 95], thr: 95, color: '--c-spo2' },
       { key: 'map', label: 'Blood pressure', group: 'Blood pressure', tag: 'MABP', short: 'MABP', unit: 'mmHg', lo: 20, hi: 70, ticks: [30, 45, 60], thr: 39, color: '--c-map' },
       { key: 'pp', label: 'Pulse pressure', hidden: true, short: 'pulse pressure', unit: 'mmHg', lo: 0, hi: 30, ticks: [10], color: '--c-map' },
-      { key: 'sbp', label: 'SBP', tag: 'SBP', merge: 'map', derive: { of: 'map', pp: 'pp', k: 0.67 }, lw: 1.2, short: 'SBP', unit: 'mmHg', lo: 20, hi: 70, ticks: [30], color: '--c-sbp' },
-      { key: 'dbp', label: 'DBP', tag: 'DBP', merge: 'map', derive: { of: 'map', pp: 'pp', k: -0.33 }, lw: 1.2, short: 'DBP', unit: 'mmHg', lo: 20, hi: 70, ticks: [30], color: '--c-dbp' },
+      { key: 'sbp', label: 'SABP', tag: 'SABP', rowOrder: -1, merge: 'map', derive: { of: 'map', pp: 'pp', k: 0.67 }, lw: 1.2, short: 'SABP', unit: 'mmHg', lo: 20, hi: 70, ticks: [30], color: '--c-sbp' },
+      { key: 'dbp', label: 'DABP', tag: 'DABP', rowOrder: 1, merge: 'map', derive: { of: 'map', pp: 'pp', k: -0.33 }, lw: 1.2, short: 'DABP', unit: 'mmHg', lo: 20, hi: 70, ticks: [30], color: '--c-dbp' },
       { key: 'cer', label: 'Cerebral rSO2', group: 'Cerebral rSO2', tag: 'L', short: 'left cerebral rSO2', unit: 'percent', lo: 10, hi: 100, ticks: [25, 50, 75], thr: 63, color: '--c-cer', nirs: true },
       { key: 'cer2', label: 'Cerebral rSO2 (right)', tag: 'R', merge: 'cer', short: 'right cerebral rSO2', unit: 'percent', lo: 10, hi: 100, ticks: [25, 50, 75], color: '--c-cer2', nirs: true },
       { key: 'ren', label: 'Renal rSO2', short: 'renal rSO2', unit: 'percent', lo: 10, hi: 100, ticks: [25, 50, 75], color: '--c-ren', nirs: true }
@@ -82,8 +82,8 @@
             fx: function () { return 'The right cerebral sensor is **checked and replaced**. The **right cerebral rSO2 is unchanged** and still well below the left.'; } },
           { id: 'cbc', label: 'Check a CBC', short: 'CBC', verdict: 'wrong', mins: 15, once: 'hide', why: 'The platelets are low, which is a hint but **not a diagnosis, and the right cerebral rSO2 is unchanged**.',
             fx: function (s) { s.flags.cbc = true; return 'CBC: **platelets 75 \u00d710\u00b3/\u00b5L**. The right cerebral rSO2 is unchanged.'; } },
-          { id: 'act', label: 'Check ACT and INR', short: 'ACT and INR', verdict: 'wrong', mins: 15, once: 'hide', why: 'The ACT and INR are a hint of coagulopathy, not a diagnosis of where the problem is.',
-            fx: function (s) { s.flags.act = true; return '**ACT is 210 seconds and INR is 2.2.** It is a hint, not a diagnosis, and the right cerebral rSO2 is unchanged.'; } },
+          { id: 'act', label: 'Check ACT, aPTT and anti-Xa', short: 'ACT, aPTT, anti-Xa', verdict: 'wrong', mins: 15, once: 'hide', why: 'The values are within usual anticoagulation targets, so **they do not point to where the problem is**.',
+            fx: function (s) { s.flags.act = true; return '**ACT 210 seconds, aPTT 93 seconds and anti-Xa 0.5 IU/mL.** All are within usual anticoagulation targets, and the right cerebral rSO2 is unchanged.'; } },
           { id: 'us', label: 'Get a head ultrasound', short: 'Head US', verdict: 'right', mins: 20, show: function (s, n) { return n.tried.length >= 2; },
             why: 'The head ultrasound finds a large right parieto-occipital hemorrhage, on the side of the NIRS drop and of the seizures.',
             fx: function (s) { s.flags.us = true; return 'Head ultrasound: **large right parieto-occipital intracranial hemorrhage**.'; }, next: 'D3' },
@@ -105,9 +105,9 @@
           { id: 'plate', label: 'Transfuse platelets', short: 'Platelets', verdict: 'wrong', mins: 15, once: true, why: 'Platelets change **nothing here**. The anticoagulation is what needs to change.',
             fx: function () { return '**No change** in the right cerebral rSO2 or anything else.'; } },
           { id: 'cbc', label: 'Check a CBC', short: 'CBC', verdict: 'wrong', mins: 15, once: 'hide', why: 'The CBC **does not change the next step**.', fx: function () { return 'CBC: **platelets 75 \u00d710\u00b3/\u00b5L**. Nothing changes.'; } },
-          { id: 'act', label: 'Check ACT and INR', short: 'ACT and INR', verdict: 'wrong', mins: 15, once: 'hide', why: 'The coagulopathy is already clear from the setting, and the ACT **does not change the next step**.', fx: function () { return '**ACT 210 seconds and INR 2.2.** Nothing changes.'; } },
+          { id: 'act', label: 'Check ACT, aPTT and anti-Xa', short: 'ACT, aPTT, anti-Xa', verdict: 'wrong', mins: 15, once: 'hide', why: 'The values are within target, and they **do not change the next step**.', fx: function () { return '**ACT 210 seconds, aPTT 93 seconds and anti-Xa 0.5 IU/mL.** All within usual targets. Nothing changes.'; } },
           { id: 'ecmo', label: 'Perform clamp trial to assess ability to come off ECMO', short: 'Clamp trial', verdict: 'wrong', mins: 30, once: true, why: 'The baby still needs ECMO and decompensates during the trial, so **this is not an option**.',
-            fx: function (s, H) { H.bump(s, 'hr', 25, 8, 40); H.bump(s, 'map', -10, 8, 40); return '**The baby cannot tolerate the clamp trial**: the heart rate climbs and the MABP falls, and support is resumed.'; } },
+            fx: function (s, H) { H.bump(s, 'hr', 25, 8, 40); H.bump(s, 'map', -10, 8, 40); H.bump(s, 'cer', -14, 8, 40); H.bump(s, 'cer2', -14, 8, 40); H.bump(s, 'ren', -10, 8, 40); return '**The baby cannot tolerate the clamp trial**: the heart rate climbs, the MABP falls and **both cerebral and renal rSO2 fall with it**. Support is resumed.'; } },
           { id: 'observe', label: 'Observe for 30 minutes', short: 'Observe', verdict: 'wrong', mins: 30, why: 'The asymmetry persists and the right side drifts lower.',
             fx: function (s, H) { H.set(s, 'cer2', [[30, H.val(s, 'cer2') - 3]]); return '**The asymmetry persists** and the right cerebral rSO2 drifts lower.'; } }
         ]

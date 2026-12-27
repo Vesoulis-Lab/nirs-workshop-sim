@@ -41,6 +41,18 @@
   function nirsOn(st) { return st.nirs === 'both' || st.nirs === 'cerebral'; }
   function obsWhy(st) { return nirsOn(st) ? OBS_ON : OBS_OFF; }
   function flagsOf(st) { return { cer: st.nirs === 'both' || st.nirs === 'cerebral', ren: st.nirs === 'both' }; }
+  function whyFor(id, st) {
+    var on = nirsOn(st), both = st.nirs === 'both';
+    switch (id) {
+      case 'gas': return on ? 'The gas shows hypocarbia, which lowers cerebral rSO2 only.' : 'The gas shows **hypocarbia**, which can be corrected.';
+      case 'cbc': return on ? 'The CBC shows anemia, which lowers ' + (both ? 'both cerebral and renal rSO2.' : 'cerebral rSO2.') : 'The CBC shows **anemia**, which can be corrected with a transfusion.';
+      case 'fio2': return on ? 'SpO2 was already normal. Extra oxygen lifts rSO2 a little but **fixes neither cause**.' : 'SpO2 was already normal, so extra oxygen **fixes neither cause**.';
+      case 'bolus': return on ? 'MABP was not the problem, so **volume changes nothing about the rSO2**.' : 'MABP was not the problem, so **volume changes nothing**.';
+      case 'vent': return on ? 'Correcting the PaCO2 restores the cerebral deficit that hypocarbia caused.' : 'Correcting the PaCO2 **fixes the hypocarbia**.';
+      case 'transfuse': return on ? 'Red cells fix the anemia, the cause of ' + (both ? 'the renal deficit and half of the cerebral one.' : 'half of the cerebral deficit.') : 'Red cells **fix the anemia**.';
+      default: return CAT[id] ? CAT[id].why : '';
+    }
+  }
   var C = {
     meta: meta,
     initialState: function () { return S.initialState(); },
@@ -51,6 +63,7 @@
       var s = S.apply(s0, id), e = null, i;
       for (i = s.log.length - 1; i >= 0; i--) if (s.log[i].id === id) { e = s.log[i]; break; }
       var c = CAT[id] || { v: 'right', why: '' };
+      c = { v: c.v, why: whyFor(id, s) };
       if (e) { e.verdict = c.v; e.why = c.why; e.short = SHORT[id]; e.mins = s.lastResult.minutes; e.node = 'main'; e.label = NAMES[id]; }
       if (id === 'observe' && e) { e.why = obsWhy(s0); c = { v: c.v, why: e.why }; }
       s.lastResult.verdict = c.v; s.lastResult.why = c.why; s.lastResult.scene = '';
@@ -79,7 +92,7 @@
     debrief: function (s) {
       var picked = {}, wrong = [], not = [];
       s.log.forEach(function (e) { picked[e.id] = true; if (e.verdict === 'wrong') wrong.push({ label: e.label, why: e.why, mins: e.mins, node: '' }); });
-      ['place_cerebral', 'labs_first', 'fio2', 'bolus', 'observe'].forEach(function (id) { if (!picked[id]) not.push({ label: NAMES[id], why: id === 'observe' ? obsWhy(s) : CAT[id].why, node: '' }); });
+      ['place_cerebral', 'labs_first', 'fio2', 'bolus', 'observe'].forEach(function (id) { if (!picked[id]) not.push({ label: NAMES[id], why: id === 'observe' ? obsWhy(s) : whyFor(id, s), node: '' }); });
       return { path: s.log.map(function (e, i) { return { n: i + 1, label: e.label, verdict: e.verdict, why: e.why, mins: e.mins }; }),
         wrongPicked: wrong, notPicked: not, teaching: meta.teaching, extra: '', summary: C.summary(s) };
     }

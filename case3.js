@@ -16,10 +16,10 @@
       { key: 'ren', label: 'Renal rSO2', short: 'renal rSO2', unit: 'percent', lo: 10, hi: 100, ticks: [25, 50, 75], color: '--c-ren', nirs: true }
     ],
     teaching: [
-      '**Poor perfusion in septic shock can be detected earlier using NIRS** than with conventional BP monitoring.',
-      '**NIRS helps you identify a problem and also assess your response.**',
-      '**Sick premature babies have more impaired autoregulation**, which increases the risk of IVH with hemodynamic instability.',
-      '**IVH can be identified through a characteristic pattern on NIRS.**'
+      'In septic shock, **poor perfusion can be detected earlier with NIRS** than with conventional blood pressure monitoring: here the cerebral rSO2 fell before the MABP did, and it showed that the brain was not being perfused well even when the other vital signs looked acceptable.',
+      'NIRS helps you **identify a problem and also assess your response** to treatment. The cerebral and renal traces recovered with a slow, controlled rise in MABP, and they showed the harm of a fast bolus.',
+      'Sick premature babies have **more impaired autoregulation**, so the cerebral rSO2 follows the MABP passively, and hemodynamic instability **increases the risk of IVH**.',
+      'An **IVH can be identified through a characteristic pattern on NIRS**, an abrupt rise followed by a fall to a lower, jagged baseline with silent HR, MABP and SpO2. Repeated dip-and-recover events with a subtle HR change can mean **seizures from a severe bleed**, and the repeat head ultrasound, not another lab, shows the extension.'
     ]
   };
   var VIT = ['hr', 'spo2', 'map', 'cer', 'ren'];
@@ -102,27 +102,24 @@
             fx: function (s) { s.flags.aeeg = true; return 'aEEG: **seizures, matching each event**. The cause of the seizures is not yet clear.'; } },
           { id: 'hus2', label: 'Repeat the head ultrasound', short: 'Repeat head US', verdict: 'right', mins: 20,
             why: 'Seizures with this pattern in a baby with a known IVH point to extension of the bleed, and the repeat ultrasound shows it.',
-            fx: function (s, H) { s.flags.grade = s.flags.sev >= 2 ? 4 : 3; return 'Head ultrasound: the **IVH has extended to grade ' + s.flags.grade + '**' + (s.flags.grade === 4 ? ' with periventricular hemorrhagic infarction' : '') + '.'; },
+            fx: function (s, H) { s.flags.grade = 4; return 'Head ultrasound: **grade 4 IVH with significant intraparenchymal extension**.'; },
             next: 'END' },
           { id: 'observe', label: 'Observe for 30 minutes', short: 'Observe', verdict: 'wrong', mins: 30,
             why: 'The events keep coming every 15 minutes while **the bleed extends**.', fx: function () { return '**The events continue every 15 minutes** and the MABP swings continue.'; } }
         ]
       }
     },
-    outcome: function (s, H) { return 'Final result: the IVH extended from grade 2 to grade ' + s.flags.grade + (s.flags.grade === 4 ? ' with periventricular hemorrhagic infarction' : '') + '. The cerebral rSO2 changed before the MABP and the bleed appeared on NIRS while HR, MABP and SpO2 stayed silent. Case complete.'; },
+    outcome: function (s, H) { return 'Final result: the IVH extended from grade 2 to **grade 4 with significant intraparenchymal extension**. The cerebral rSO2 changed before the MABP, and the bleed appeared on NIRS while HR, MABP and SpO2 stayed silent. Case complete.'; },
     summaryRows: function (s, H) {
       return [
         ['Case clock', hourLabel(s.endT != null ? s.endT : s.t)],
         ['MABP below 25', Math.round(H.minutesBelow(s, 'map', 25)) + ' min'],
         ['Rapid reperfusion (bolus)', s.flags.rapid ? 'Yes' : 'No'],
         ['First head ultrasound', s.flags.grade ? 'Grade 2 (' + (s.flags.late ? 'late' : 'early') + ')' : 'Not yet'],
-        ['IVH on the repeat ultrasound', s.done ? 'Grade ' + s.flags.grade : 'Not yet']
+        ['IVH on the repeat ultrasound', s.done ? 'Grade 4 with significant intraparenchymal extension' : 'Not yet']
       ];
     },
-    debriefExtra: function (s) {
-      if (!s.flags.grade) return '';
-      return '<p class="dx">Severity rule used here, for the extension of the grade 2 bleed: add one for a rapid reperfusion, one for 30 or more minutes below the MABP line, and one for late recognition. A total of 0 to 1 gives grade 3; 2 to 3 gives grade 4 with periventricular hemorrhagic infarction. This room scored ' + s.flags.sev + '.</p>';
-    }
+    debriefExtra: function () { return ''; }
   };
   var C = E.makeCase(def);
   root.NirsCases = root.NirsCases || {};
