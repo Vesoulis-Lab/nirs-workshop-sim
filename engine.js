@@ -82,15 +82,16 @@
       e = o.t0 + 10 * k + (hash(k, o.seed + 1) - 0.5) * 1.6;
       if (e >= cap || t < e) continue;
       x = t - e;
-      depth = 8 + 27 * Math.pow(hash(k, o.seed), 1.6);
-      ov = 5 + 3 * hash(k, o.seed + 2);
+      depth = 3.5 + 11 * Math.pow(hash(k, o.seed), 1.6);
+      ov = 2.5 + 1.5 * hash(k, o.seed + 2);
       if (ch === 'hr') { if (x < 2.5) out -= (5 + 3 * hash(k, o.seed + 3)) * Math.sin(Math.PI * x / 2.5); }
+      else if (ch === 'spo2') { if (x < 3) out -= (2.5 + 2.5 * hash(k, o.seed + 4)) * Math.sin(Math.PI * x / 3); }
       else if (x < 2) out -= depth * (x < 0.8 ? x / 0.8 : Math.max(0, 1 - (x - 0.8) / 1.2));
       else if (x < 7.5) out += ov * Math.pow(1 - (x - 2) / 5.5, 1.5);
     }
-    if (ch !== 'hr') {
+    if (ch !== 'hr' && ch !== 'spo2') {
       var kk = Math.min(kmax, Math.max(0, Math.ceil((cap - o.t0) / 10) - 1));
-      creep = Math.min(8, 0.9 * (kk + 1));
+      creep = Math.min(4, 0.5 * (kk + 1));
       if (o.t1 != null) creep *= 1 - smooth((t - o.t1) / 40);
       out += creep;
     }
@@ -176,6 +177,7 @@
           if (key === 'map') { v += sw; tv += sw; }
           if (key === 'cer' || key === 'cer2') { var cs = 0; sz.forEach(function (q) { cs += seizureAt(q, t, 'cer'); }); v += cs + 1.4 * sw; tv += cs + 1.4 * sw; if (cs && v > 95) v = 95; }
           if (key === 'hr') { sz.forEach(function (q) { v += seizureAt(q, t, 'hr'); }); }
+          if (key === 'spo2' || key === 'spo2b') { sz.forEach(function (q) { v += seizureAt(q, t, 'spo2'); }); }
           v += nk.slow[i] + nk.fast[i];
           jag.forEach(function (q) { if (q.ch === key && t >= q.t0 && t <= q.t1) { var f = Math.sin(Math.PI * (t - q.t0) / (q.t1 - q.t0)); v += q.amp * (0.4 + f) * (2 * hash(i, q.seed) - 1); } });
           if (c.derive) { var base = o[c.derive.of][j], ppv = o[c.derive.pp][j]; v = base + c.derive.k * ppv + nk.fast[i]; tv = o.truth[c.derive.of][j] + c.derive.k * o.truth[c.derive.pp][j]; }
@@ -214,6 +216,7 @@
     };
     function labelOf(o, s) { return typeof o.label === 'function' ? o.label(s) : o.label; }
     function visible(o, s) {
+      if (s.n.hinted === o.id) return true;
       if (o.show && !o.show(s, s.n)) return false;
       var key = o.key || o.id;
       if (o.once === 'hide' && s.used[key]) return false;
@@ -229,7 +232,7 @@
       node.opts.forEach(function (o) {
         if (!visible(o, s)) return;
         var key = o.key || o.id, used = s.n.tried.indexOf(o.id) >= 0 || (o.once === true && !!s.used[key]);
-        p.options.push({ id: o.id, label: labelOf(o, s), used: used });
+        p.options.push({ id: o.id, label: labelOf(o, s), used: used, hint: s.n.hinted === o.id });
       });
       return p;
     };
@@ -246,12 +249,14 @@
       var label = labelOf(o, s);
       s.log.push({ t: start, id: o.id, short: o.short || label, label: auto ? 'Team: ' + label : label, verdict: auto ? 'assist' : verdict, why: why, mins: mins, node: nodeId, auto: !!auto });
       var res = { title: o.title ? (typeof o.title === 'function' ? o.title(s) : o.title) : label, text: text, minutes: mins, verdict: auto ? 'assist' : verdict, why: why, scene: '' };
+      if (o.media) res.media = typeof o.media === 'function' ? o.media(s) : o.media;
       var nxt = typeof o.next === 'function' ? o.next(s) : o.next;
       if (nxt) {
         if (nxt === 'END') { s.done = true; s.endT = s.t; }
         else { s.node = nxt; s.n = { tried: [], wrongs: 0 }; s.visited.push(nxt); }
         var cut = typeof o.cut === 'function' ? o.cut(s) : o.cut;
         if (cut) {
+          var lr0 = s.lastResult; s.lastResult = null; res.pre = clone(s); s.lastResult = lr0; res.tBefore = s.t;
           var endT = cut.to != null ? cut.to : s.t + cut.add;
           if (cut.fx) cut.fx(s, H, endT);
           s.t = Math.min(def.tMax, endT);
@@ -264,45 +269,51 @@
       var s = clone(s0), o = findOpt(s, id);
       if (!o) throw new Error('unknown option ' + id + ' at ' + s.node);
       s.votes++;
-      var first = runOption(s, o, false), res = first.res, moved = first.moved, node = def.nodes[s.node];
-      if (!moved && !s.done && node.rescue && s.n.wrongs >= node.rescue.wrongs) {
-        var rid = typeof node.rescue.opt === 'function' ? node.rescue.opt(s) : node.rescue.opt, ro = findOpt(s, rid);
-        if (ro) {
-          var r2 = runOption(s, ro, true);
-          res.text += ' ' + (node.rescue.say || 'The team steps in.') + ' ' + r2.res.text;
-          res.minutes += r2.res.minutes;
-          res.scene = r2.res.scene || res.scene;
-          s.n.wrongs = 0;
-        }
-      }
+      var first = runOption(s, o, false), res = first.res;
       if (s.done && def.outcome) res.text += ' ' + def.outcome(s, H);
       s.lastResult = res;
+      return s;
+    };
+
+    C.hint = function (s0) {
+      if (s0.done) return null;
+      var s = clone(s0), node = def.nodes[s.node], found = null;
+      node.opts.forEach(function (o) {
+        if (found || o.verdict !== 'right') return;
+        var key = o.key || o.id;
+        if (s.n.tried.indexOf(o.id) >= 0 || (o.once === true && s.used[key]) || (o.once === 'hide' && s.used[key])) return;
+        if (visible(o, s)) return;
+        found = o;
+      });
+      if (!found) return null;
+      s.n.hinted = found.id; s.hints = (s.hints || 0) + 1;
       return s;
     };
 
     /* ----- summary and debrief ----- */
     C.summary = function (s) {
       var rows = def.summaryRows(s, H), obs = s.log.filter(function (e) { return e.id === 'observe' && !e.auto && e.verdict === 'wrong'; }).length;
-      return { rows: rows, observe: obs, votes: s.votes, elapsed: s.endT != null ? s.endT : s.t, note: def.summaryNote ? def.summaryNote(s, H) : '' };
+      return { rows: rows, hints: s.hints || 0, observe: obs, votes: s.votes, elapsed: s.endT != null ? s.endT : s.t, note: def.summaryNote ? def.summaryNote(s, H) : '' };
     };
     C.debrief = function (s) {
-      var picked = {}, wrong = [], not = [], seen = {};
+      var picked = {}, wrong = [], mid = [], not = [], seen = {};
       s.log.forEach(function (e) {
         picked[e.node + '|' + e.id] = true;
         if (e.verdict === 'wrong') wrong.push({ label: e.label, why: e.why, mins: e.mins, node: def.nodes[e.node].heading });
+        if (e.verdict === 'reasonable') mid.push({ label: e.label, why: e.why, mins: e.mins, node: def.nodes[e.node].heading });
       });
       s.visited.forEach(function (nid) {
         if (seen[nid]) return; seen[nid] = true;
         var node = def.nodes[nid];
         node.opts.forEach(function (o) {
-          if (o.verdict !== 'wrong' || picked[nid + '|' + o.id]) return;
+          if (o.verdict === 'right' || picked[nid + '|' + o.id]) return;
           if (o.hideFromDebrief) return;
           not.push({ label: labelOf(o, s), why: typeof o.why === 'function' ? o.why(s) : (o.why || ''), node: node.heading });
         });
       });
       return {
         path: s.log.map(function (e, i) { return { n: i + 1, label: e.label, verdict: e.verdict, why: e.why, mins: e.mins, phase: (def.nodes[e.node].phase || def.nodes[e.node].heading) }; }),
-        wrongPicked: wrong, notPicked: not, teaching: def.meta.teaching, extra: def.debriefExtra ? def.debriefExtra(s, H) : '', summary: C.summary(s)
+        wrongPicked: wrong, reasonablePicked: mid, notPicked: not, teaching: def.meta.teaching, extra: def.debriefExtra ? def.debriefExtra(s, H) : '', summary: C.summary(s)
       };
     };
     C.clockLabel = function (t) { return def.meta.clockLabel(t); };

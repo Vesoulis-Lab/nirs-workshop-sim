@@ -174,11 +174,13 @@
     }
     var known = [];
     if (s.gas) known.push('**PaCO2 28 mmHg**');
-    if (s.cbc) known.push('**hemoglobin 7.9 g/dL**');
+    if (s.cbc) known.push('**hemoglobin 7.9 g/dL, hematocrit 24%**');
     var nirsTxt = s.nirs === 'both' ? 'Cerebral and renal NIRS are on.'
       : s.nirs === 'cerebral' ? 'Cerebral NIRS is on.' : 'No NIRS is on.';
     var labTxt = known.length ? ' Known: ' + known.join('; ') + '.' : '';
     p.body = nirsTxt + labTxt;
+    if (s.nirs === 'none') { opt('place_both', 'Place cerebral and renal NIRS'); opt('place_cerebral', 'Place cerebral NIRS only'); }
+    else if (s.nirs === 'cerebral') opt('place_both', 'Add renal NIRS');
     if (st === 'workup') {
       p.title = 'What do you do next?';
       opt('gas', 'Send a blood gas');
@@ -203,16 +205,18 @@
     s.votes++;
     switch (id) {
       case 'place_both':
-        s.nirs = 'both'; s.nirsT = start; dur = 5; label = 'NIRS placed (cerebral and renal)';
+        var upgrade = s.nirs === 'cerebral';
+        s.nirs = 'both'; if (s.nirsT == null) s.nirsT = start; dur = 5; label = upgrade ? 'Renal NIRS added' : 'NIRS placed (cerebral and renal)';
+        if (upgrade) { text = 'The renal sensor is on, and its data are presented as if it had been on the whole time: **renal rSO2 has been falling, less than the cerebral channel**.' + (s.ev.vent != null || s.ev.transfuse != null ? ' It has recovered since your treatment.' : ''); break; }
         text = 'Both sensors are on. The NIRS data are presented as if it had been on the whole time: over the last 6 hours **cerebral and renal rSO2 have been falling**, the cerebral channel more than the renal one. The vitals never showed it.';
         break;
       case 'place_cerebral':
-        s.nirs = 'cerebral'; s.nirsT = start; dur = 5; label = 'NIRS placed (cerebral only)';
+        s.nirs = 'cerebral'; if (s.nirsT == null) s.nirsT = start; dur = 5; label = 'NIRS placed (cerebral only)';
         text = 'The cerebral sensor is on. The NIRS data are presented as if it had been on the whole time: **cerebral rSO2 slid from the low 60s to about 35%** over the last 6 hours. There is no renal channel to compare it with.';
         break;
       case 'labs_first':
         s.gas = true; s.cbc = true; s.labsFirst = true; dur = 15; label = 'Gas and CBC sent';
-        text = 'Results: **PaCO2 28 mmHg**, **hemoglobin 7.9 g/dL**. There is no NIRS on, so you cannot see what the brain or kidney are doing, or whether treatment is working.';
+        text = 'Results: **PaCO2 28 mmHg**, **hemoglobin 7.9 g/dL, hematocrit 24%**. There is no NIRS on, so you cannot see what the brain or kidney are doing, or whether treatment is working.';
         break;
       case 'gas':
         s.gas = true; dur = 15; label = 'Blood gas sent';
@@ -220,7 +224,7 @@
         break;
       case 'cbc':
         s.cbc = true; dur = 15; label = 'CBC sent';
-        text = 'CBC: **hemoglobin 7.9 g/dL**.';
+        text = 'CBC: **hemoglobin 7.9 g/dL, hematocrit 24%**.';
         break;
       case 'fio2':
         s.fio2Used = true; s.ev.fio2 = start; dur = 30; label = 'FiO2 increased';
@@ -262,16 +266,6 @@
     var wrong = (id === 'fio2' || id === 'bolus' || id === 'observe');
     if (wrong) { s.wrongStage++; if (id === 'observe') s.observeStage++; }
     else if (stageKey(s) !== before) { s.wrongStage = 0; s.observeStage = 0; }
-    // Forced help after two unhelpful tries while a lab is still missing.
-    var st = stageOf(s);
-    if (wrong && s.wrongStage >= 3 && (st === 'workup' || st === 'manage') && (!s.gas || !s.cbc)) {
-      var startAuto = s.t;
-      s.gas = true; s.cbc = true;
-      s.t = Math.min(T_MAX, s.t + 15);
-      s.log.push({ t: startAuto, id: 'auto_labs', label: 'Team sent gas and CBC' });
-      text += ' The fellow steps in and sends a blood gas and CBC: **PaCO2 28 mmHg**, **hemoglobin 7.9 g/dL**.';
-      s.wrongStage = 0; s.observeStage = 0;
-    }
     if (s.fixedVent && s.fixedHb) {
       s.t = Math.min(T_MAX, s.t + 30);
       s.done = true; s.endT = s.t;

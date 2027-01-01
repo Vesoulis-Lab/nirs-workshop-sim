@@ -37,7 +37,7 @@
     for (key in k) { var v = H.val(s, key); H.set(s, key, [[20, key === 'hr' ? v + 3 : v - 2], [mins, k[key]]]); }
   }
   var def = {
-    meta: meta, seed: 404, tMax: 9600, start: 'D1',
+    meta: meta, seed: 404, tMax: 11000, start: 'D1',
     init: function (s) {
       s.wp.hr = [[-360, 158], [0, 165], [400, 175]]; s.wp.spo2 = [[-360, 96], [0, 96]]; s.wp.spo2b = [[-360, 96], [0, 96]]; s.wp.map = [[-360, 48], [0, 48]];
       s.wp.cer = [[-360, 70], [0, 58], [400, 38, 'lin']]; s.wp.ren = [[-360, 72], [0, 48], [400, 25, 'lin']];
@@ -46,16 +46,15 @@
       D1: {
         heading: 'Day 2: both NIRS channels drifting down', phase: 'Day 2: both NIRS channels drifting down', title: 'Both NIRS channels are drifting down. What do you do?',
         body: function (s, H) { return '**40-week infant, 3.5 kg, now day of life 2.** Prenatal diagnosis of Vein of Galen malformation with cardiomegaly and early hydrops, intubated and ventilated since birth. **Low urine output, 0.3 mL/kg/h** in the last 24 hours. Over the last 6 hours **both the cerebral and renal rSO2 have been drifting down** while the other vitals look acceptable.'; },
-        rescue: { wrongs: 3, opt: 'echo', say: 'The team does the echo.' },
         opts: [
-          { id: 'hus', label: 'Get a head ultrasound', short: 'Head US', verdict: 'wrong', mins: 30, why: 'It shows the known Vein of Galen malformation and nothing new, and the drift continues while **you wait**.',
+          { id: 'hus', label: 'Get a head ultrasound', short: 'Head US', verdict: 'reasonable', mins: 30, why: 'It shows the known Vein of Galen malformation and nothing new, and the drift continues while **you wait**.',
             fx: function () { return 'Head ultrasound: **shows the Vein of Galen malformation and nothing else**. The rSO2 channels keep drifting down.'; } },
           { id: 'echo', label: 'Bedside echo', short: 'Echo', verdict: 'right', mins: 20, why: 'The echo shows the cause: biventricular failure in a high-output state.',
             fx: function (s) { s.flags.echo = true; return 'Echo: **poor function of both ventricles** and a left-to-right shunt through the malformation.'; }, next: 'D1b' },
           { id: 'bolus', label: 'Give a normal saline bolus, 10 mL/kg', short: 'Bolus', verdict: 'wrong', mins: 30, once: true,
-            why: 'Volume overloads a failing heart: pulmonary edema develops, so **both rSO2 channels fall faster**.',
-            fx: function (s, H) { H.off(s, 'cer', -6, 30); H.off(s, 'ren', -6, 30); H.bump(s, 'map', 5, 8, 30); H.off(s, 'spo2', -5, 30); s.flags.overload = true; return 'The MABP rises briefly and **both the cerebral and renal rSO2 fall faster**, about 6 points over 30 minutes. **SpO2 drifts down to about 91%** and the chest X-ray shows **pulmonary edema**.'; } },
-          { id: 'gas', label: 'Check a blood gas', short: 'Gas', verdict: 'wrong', mins: 15, once: true, why: 'The gas shows a mixed acidosis but **nothing you can treat from it, and the drift continues**.',
+            why: 'A small, brief bump at best, and then **volume overloads a failing heart**: pulmonary edema develops and both rSO2 channels fall faster. In biventricular failure this is a poor choice.',
+            fx: function (s, H) { H.bump(s, 'cer', 2.5, 6, 25); H.bump(s, 'ren', 2.5, 6, 25); H.off(s, 'cer', -6, 30); H.off(s, 'ren', -6, 30); H.bump(s, 'map', 5, 8, 30); H.off(s, 'spo2', -5, 30); s.flags.overload = true; return 'The MABP and both rSO2 channels **bump up slightly for about 20 minutes**, then **both the cerebral and renal rSO2 fall faster**, about 6 points over 30 minutes. **SpO2 drifts down to about 91%** and the chest X-ray shows **pulmonary edema**.'; } },
+          { id: 'gas', label: 'Check a blood gas', short: 'Gas', verdict: 'reasonable', mins: 15, once: true, why: 'The gas shows a mixed acidosis but **nothing you can treat from it, and the drift continues**.',
             fx: function () { return 'Blood gas: **mixed acidosis, pH 7.25, pCO2 53 mmHg, pO2 49 mmHg**. Nothing here changes what you would do, and the rSO2 channels keep drifting down.'; } },
           { id: 'observe', label: 'Observe for 60 minutes', short: 'Observe', verdict: 'wrong', mins: 60, why: 'Both channels keep falling and the urine output is dropping, so **waiting only loses perfusion**.',
             fx: function (s, H) { H.set(s, 'cer', [[60, 52], [400, 36]]); H.set(s, 'ren', [[60, 40], [400, 22]]); return 'After an hour the **cerebral rSO2 is about 52%** and the **renal rSO2 about 40%**.'; } }
@@ -67,8 +66,8 @@
         opts: [
           { id: 'epi', label: 'Start low-dose epinephrine', short: 'Epinephrine', verdict: 'right', mins: 60, why: 'Low-dose epinephrine supports both ventricles, so **cerebral and renal perfusion recover**.',
             fx: function (s, H) { H.set(s, 'cer', [[60, 68]]); H.set(s, 'ren', [[60, 65]]); H.off(s, 'map', 3, 60); H.set(s, 'hr', [[60, 160]]); s.flags.epi = true; return '**Cerebral rSO2 rises to about 68% and renal rSO2 to about 65%** over the hour, and the MABP is up about 3 mmHg.'; },
-            next: 'D2', cut: { add: 360, fx: phaseB, line: function (s) { return 'Scene cut about 6 hours later.' + (s.flags.overload ? ' The earlier fluid bolus **caused pulmonary edema**.' : ''); } } },
-          { id: 'restrict', label: 'Start moderate fluid restriction', short: 'Fluid restriction', verdict: 'wrong', mins: 60, once: true,
+            next: 'D2', cut: { add: 1440, fx: phaseB, line: function (s) { return 'Scene cut about 24 hours later, when the echo technologist can return.' + (s.flags.overload ? ' The earlier fluid bolus **caused pulmonary edema**.' : ''); } } },
+          { id: 'restrict', label: 'Start moderate fluid restriction', short: 'Fluid restriction', verdict: 'reasonable', mins: 60, once: true,
             why: 'Over such a short time fluid restriction would not be expected to change anything, and the failing heart needs inotropic support.',
             fx: function (s, H) { s.flags.restricted = true; return 'After an hour **nothing has changed**, as expected over such a short time.'; } },
           { id: 'bolus', label: 'Give a normal saline bolus, 10 mL/kg', short: 'Bolus', verdict: 'wrong', mins: 30, once: 'hide', why: 'Volume overloads a failing heart and causes pulmonary edema.',
@@ -77,19 +76,18 @@
         ]
       },
       D2: {
-        heading: 'About 6 hours later: renal NIRS collapses', phase: 'About 6 hours later: renal collapse and pulmonary hypertension', title: 'The renal rSO2 has collapsed. What do you do?',
-        body: function (s, H) { return 'Six hours later the baby is not better and urine output is low. The heart rate has risen. The MABP and pre-ductal SpO2 are normal and the cerebral rSO2 is only slightly lower, but the **renal rSO2 has collapsed**.' + (s.flags.overload ? ' The earlier chest X-ray showed pulmonary edema.' : ''); },
-        rescue: { wrongs: 3, opt: 'echo2', say: 'The team does the echo.' },
+        heading: 'About 24 hours later: renal NIRS collapses', phase: 'About 24 hours later: renal collapse and pulmonary hypertension', title: 'The renal rSO2 has collapsed. What do you do?',
+        body: function (s, H) { return 'A day later the baby is not better and urine output is low. The heart rate has risen. The MABP and pre-ductal SpO2 are normal and the cerebral rSO2 is only slightly lower, but the **renal rSO2 has collapsed**.' + (s.flags.overload ? ' The earlier chest X-ray showed pulmonary edema.' : ''); },
         opts: [
           { id: 'stopepi', label: 'Stop epinephrine because of the tachycardia', short: 'Stop epinephrine', verdict: 'wrong', mins: 20, once: true,
             why: 'The tachycardia is from the crisis, not the epinephrine. Stopping it removes support: the MABP and heart rate fall and the renal rSO2 falls further.',
             fx: function (s, H) { H.bump(s, 'hr', -15, 10, 40); H.bump(s, 'map', -8, 10, 40); H.off(s, 'ren', -6, 20); return '**The heart rate falls by about 15 beats/min and the MABP by about 8 mmHg, and the renal rSO2 falls further.** The team restarts the epinephrine.'; } },
-          { id: 'gas2', label: 'Check a blood gas', short: 'Gas', verdict: 'wrong', mins: 15, once: true, why: 'The gas raises suspicion for pulmonary hypertension but **is not diagnostic**. The echo answers the question.',
+          { id: 'gas2', label: 'Check a blood gas', short: 'Gas', verdict: 'reasonable', mins: 15, once: true, why: 'The gas raises suspicion for pulmonary hypertension but **is not diagnostic**. The echo answers the question.',
             fx: function (s) { s.flags.gas2 = true; return 'Blood gas: **pH 7.05, pCO2 45 mmHg, pO2 20 mmHg**. This raises concern for pulmonary hypertension but is not definitive.'; } },
           { id: 'echo2', label: 'Get an echo', short: 'Echo', verdict: 'right', mins: 20, why: 'The echo shows pulmonary hypertension with a right-to-left PDA shunt, which explains the renal collapse.',
             fx: function (s) { s.flags.ph = true; s.flags.postductal = true; return 'Echo: **pulmonary hypertension**, with the PDA shunt now **right-to-left** (it was left-to-right earlier). The post-ductal SpO2 channel appears as if it had been on the whole time: the **split began when the renal rSO2 started to fall** and is now about 35 points. Inhaled nitric oxide is now an option.'; },
             next: 'D3' },
-          { id: 'creat', label: 'Check creatinine', short: 'Creatinine', verdict: 'wrong', mins: 30, once: true, why: 'Creatinine lags. It is normal while the kidney is already under-perfused, so the NIRS had already answered the question.',
+          { id: 'creat', label: 'Check creatinine', short: 'Creatinine', verdict: 'reasonable', mins: 30, once: true, why: 'Creatinine lags. It is normal while the kidney is already under-perfused, so the NIRS had already answered the question.',
             fx: function () { return 'Creatinine is **0.5 mg/dL**. Thirty minutes passed and the renal rSO2 is **no better**.'; } },
           { id: 'bolus', label: 'Give a normal saline bolus, 10 mL/kg', short: 'Bolus', verdict: 'wrong', mins: 30, once: 'hide', why: 'Volume loads a failing heart and does **nothing for the pulmonary hypertension**.',
             fx: function (s, H) { H.off(s, 'ren', -5, 30); H.off(s, 'spo2', -4, 30); s.flags.overload = true; return 'The **renal rSO2 is a little lower** and the **pre-ductal SpO2 drifts down**. The chest X-ray shows **pulmonary edema**.'; } },
@@ -98,7 +96,7 @@
         ]
       },
       D3: {
-        heading: 'Pulmonary hypertensive crisis', phase: 'About 6 hours later: renal collapse and pulmonary hypertension', title: 'Echo shows pulmonary hypertension with a right-to-left shunt. What do you do?',
+        heading: 'Pulmonary hypertensive crisis', phase: 'About 24 hours later: renal collapse and pulmonary hypertension', title: 'Echo shows pulmonary hypertension with a right-to-left shunt. What do you do?',
         body: function (s, H) { return 'The pre- and post-ductal SpO2 are now both on the screen, with a **large split** between them.'; },
         opts: [
           { id: 'ino', label: 'Start inhaled nitric oxide, increase FiO2 to 100% and start neuromuscular blockade', short: 'iNO, FiO2 100%, paralysis', verdict: 'right', mins: 60, why: 'Inhaled nitric oxide, 100% oxygen and paralysis lower the pulmonary pressure, closing the shunt and restoring renal perfusion.',
@@ -114,7 +112,6 @@
       D4: {
         heading: 'About 3 days later: the wean', phase: 'About 3 days later: the wean', title: 'The wean is going wrong. What do you do?',
         body: function (s, H) { return 'Three days later the baby has **stabilized but remains on FiO2 100% and nitric oxide 20 ppm**. The team has cautiously weaned nitric oxide to 5 ppm without adverse event and then started bringing FiO2 down. **At FiO2 80%, the renal rSO2 fell 25 points over 1 hour.**'; },
-        rescue: { wrongs: 3, opt: 'restore', say: 'The team restores support.' },
         opts: [
           { id: 'keep', label: 'Keep weaning FiO2', short: 'Keep weaning FiO2', verdict: 'wrong', mins: 60, once: true,
             why: 'The NIRS already showed the baby was not tolerating the wean. Pushing on loses more perfusion before the SpO2 or MABP react.',
@@ -126,7 +123,7 @@
           { id: 'inceph', label: 'Increase the epinephrine dose', short: 'More epinephrine', verdict: 'wrong', mins: 30, once: true,
             why: 'The failing wean is a pulmonary vascular problem, not low cardiac output. More epinephrine raises heart rate and MABP but does not restore the lost renal perfusion.',
             fx: function (s, H) { H.off(s, 'hr', 8, 15); H.off(s, 'map', 3, 15); return 'The **heart rate rises about 8 beats/min** and the MABP about 3 mmHg. The **renal rSO2 is no better**.'; } },
-          { id: 'echo3', label: 'Repeat echocardiogram', short: 'Repeat echo', verdict: 'wrong', mins: 20, once: true,
+          { id: 'echo3', label: 'Repeat echocardiogram', short: 'Repeat echo', verdict: 'reasonable', mins: 20, once: true,
             why: 'Not harmful, but **it confirms what the NIRS had already shown, and the next step does not depend on it**.',
             fx: function () { return 'Echo: **worsening biventricular function** and persistent pulmonary hypertension, with the PDA shunt still **right-to-left**. The renal rSO2 is unchanged.'; } },
           { id: 'observe', label: 'Hold here and observe', short: 'Hold and observe', verdict: 'wrong', mins: 45,
@@ -137,9 +134,8 @@
       D4b: {
         heading: 'Support restored: timing of embolization', phase: 'About 3 days later: the wean', title: 'The baby is stable on full support. What do you do about embolization?',
         body: function (s, H) { return 'The baby is back on **FiO2 100% and nitric oxide 20 ppm** and the traces have recovered. The **Bicêtre score** is a checklist that grades how well five organs (heart, brain, lungs, liver and kidneys) are coping with a Vein of Galen malformation. **A higher score means the organs are coping better.** A score of **13 to 21** suggests embolization can wait until **3 to 5 months of age**, and a score of **8 to 12** suggests **earlier embolization**. This baby scores **13**, but the baby is **unable to wean** from support.'; },
-        rescue: { wrongs: 3, opt: 'urgent', say: 'The team steps in.' },
         opts: [
-          { id: 'mri', label: 'Get a brain MRI', short: 'Brain MRI', verdict: 'wrong', mins: 45, once: 'hide',
+          { id: 'mri', label: 'Get a brain MRI', short: 'Brain MRI', verdict: 'reasonable', mins: 45, once: 'hide',
             why: 'The MRI is informative and shows ischemic injury, but **by itself it does not settle the timing of embolization**.',
             fx: function (s) { s.flags.mri = true; return 'Brain MRI: **dilated median prosencephalic vein of Markowski** and **diffuse restricted diffusion in the periventricular white matter and watershed areas**, consistent with ischemia.'; } },
           { id: 'rewean', label: 'Continue support and attempt a wean in 24 hours', short: 'Retry wean in 24 h', verdict: 'wrong', mins: 120, once: true,
@@ -158,16 +154,15 @@
       D4c: {
         heading: 'Two days later: reassessing', phase: 'Two days later', title: 'Two days later the Bicêtre score is 10. What do you do?',
         body: function (s, H) { return 'Two days later the baby is **still on FiO2 100% and nitric oxide 20 ppm**, now with **worsening heart failure and kidney function**. The **Bicêtre score has fallen from 13 to 10**, which is now in the **earlier embolization range (8 to 12)**.'; },
-        rescue: { wrongs: 2, opt: 'urgent2', say: 'The team proceeds to embolization.' },
         opts: [
           { id: 'urgent2', label: 'Proceed with immediate embolization', short: 'Immediate embolization', verdict: 'right', mins: 30,
             why: 'Both the score and the NIRS now point the same way. Embolization is no longer something the baby can wait for.',
             fx: function (s, H) { s.flags.decision = 'urgent'; s.flags.lateEmb = true; return 'The team arranges **immediate embolization**, two days later than it could have been.'; },
             next: 'END' },
-          { id: 'echo4', label: 'Repeat echocardiogram', short: 'Repeat echo', verdict: 'wrong', mins: 20, once: 'hide',
+          { id: 'echo4', label: 'Repeat echocardiogram', short: 'Repeat echo', verdict: 'reasonable', mins: 20, once: 'hide',
             why: 'The echo shows what you already know about the heart and **does not change the decision**.',
             fx: function () { return 'Echo: **worsening biventricular function**, as expected. The decision is unchanged.'; } },
-          { id: 'mri2', label: 'Get a brain MRI', short: 'Brain MRI', verdict: 'wrong', mins: 45, once: 'hide', show: function (s) { return !s.flags.mri; },
+          { id: 'mri2', label: 'Get a brain MRI', short: 'Brain MRI', verdict: 'reasonable', mins: 45, once: 'hide', show: function (s) { return !s.flags.mri; },
             why: 'The MRI is informative, but **the baby is already in the earlier embolization range and the next step does not depend on it**.',
             fx: function (s) { s.flags.mri = true; return 'Brain MRI: **dilated median prosencephalic vein of Markowski** and **diffuse restricted diffusion in the periventricular white matter and watershed areas**, consistent with ischemia.'; } }
         ]
@@ -188,7 +183,7 @@
     },
     debriefExtra: function (s) {
       if (!s.done) return '';
-      return '<div class="dx"><h4>Bicêtre neonatal evaluation score</h4><p>The score grades five organ systems: heart, brain, lungs, liver and kidneys. A <b>higher score</b> means the organs are coping better. <b>13 to 21</b> suggests embolization can be postponed to 3 to 5 months. <b>8 to 12</b> suggests earlier embolization. NIRS is not part of the validated score, but it showed continuous evidence that the baby could not tolerate a wean.</p></div>';
+      return '<div class="dx"><h4>Bicêtre neonatal evaluation score</h4><p>The score grades five organ systems: heart, brain, lungs, liver and kidneys. A <b>higher score</b> means the organs are coping better. <b>13 to 21</b> suggests embolization can be postponed to 3 to 5 months. <b>8 to 12</b> suggests earlier embolization. NIRS is not part of the validated score, but it showed continuous evidence that the baby could not tolerate a wean. The score comes from the Bic\u00eatre group and is used by many centers, but not all, so local practice varies.</p></div>';
     }
   };
   var C = E.makeCase(def);

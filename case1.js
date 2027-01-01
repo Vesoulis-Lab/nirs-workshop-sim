@@ -4,12 +4,12 @@
   var S = root.Sim || require('./sim.js');
   var CAT = {
     place_both: { v: 'right', why: 'Both channels together show the cerebral fall is larger than the renal one, which points to two causes: anemia lowers both, hypocarbia only the brain.' },
-    place_cerebral: { v: 'wrong', why: 'The cerebral sensor shows the fall, but **with no renal channel to compare it with you cannot see that two different causes are at work**.' },
-    labs_first: { v: 'wrong', why: 'The labs are useful, but **with no NIRS on you cannot see the brain or kidney, or whether treatment is working**.' },
+    place_cerebral: { v: 'reasonable', why: 'The cerebral sensor shows the fall, but **with no renal channel to compare it with you cannot see that two different causes are at work**.' },
+    labs_first: { v: 'reasonable', why: 'The labs are useful, but **with no NIRS on you cannot see the brain or kidney, or whether treatment is working**.' },
     gas: { v: 'right', why: 'The gas shows hypocarbia, which lowers cerebral rSO2 only.' },
     cbc: { v: 'right', why: 'The CBC shows anemia, which lowers both cerebral and renal rSO2.' },
-    fio2: { v: 'wrong', why: 'SpO2 was already normal. Extra oxygen lifts rSO2 a little but fixes neither cause.' },
-    bolus: { v: 'wrong', why: 'MABP was not the problem, so **volume changes nothing about the rSO2**.' },
+    fio2: { v: 'reasonable', why: 'SpO2 was already normal. Extra oxygen lifts rSO2 a little but fixes neither cause.' },
+    bolus: { v: 'reasonable', why: 'MABP was not the problem, so **volume changes nothing about the rSO2**.' },
     observe: { v: 'wrong', why: '' },
     vent: { v: 'right', why: 'Correcting the PaCO2 restores the cerebral deficit that hypocarbia caused.' },
     transfuse: { v: 'right', why: 'Red cells fix the anemia, the cause of the renal deficit and half of the cerebral one.' }
@@ -64,11 +64,10 @@
       for (i = s.log.length - 1; i >= 0; i--) if (s.log[i].id === id) { e = s.log[i]; break; }
       var c = CAT[id] || { v: 'right', why: '' };
       c = { v: c.v, why: whyFor(id, s) };
-      if (e) { e.verdict = c.v; e.why = c.why; e.short = SHORT[id]; e.mins = s.lastResult.minutes; e.node = 'main'; e.label = NAMES[id]; }
+      if (e) { e.verdict = c.v; e.why = c.why; e.short = SHORT[id]; e.mins = s.lastResult.minutes; e.node = 'main'; e.label = (id === 'place_both' && s0.nirs === 'cerebral') ? 'Add renal NIRS' : NAMES[id]; }
       if (id === 'observe' && e) { e.why = obsWhy(s0); c = { v: c.v, why: e.why }; }
       s.lastResult.verdict = c.v; s.lastResult.why = c.why; s.lastResult.scene = '';
-      s.lastResult.title = NAMES[id];
-      s.log.forEach(function (x) { if (x.id === 'auto_labs') { x.verdict = 'assist'; x.short = 'Labs'; x.node = 'main'; x.mins = 15; x.why = ''; x.auto = true; } });
+      s.lastResult.title = (id === 'place_both' && s0.nirs === 'cerebral') ? 'Add renal NIRS' : NAMES[id];
       return s;
     },
     series: function (s) {
@@ -90,11 +89,11 @@
         observe: obs, votes: m.votes, elapsed: m.elapsed, note: note };
     },
     debrief: function (s) {
-      var picked = {}, wrong = [], not = [];
-      s.log.forEach(function (e) { picked[e.id] = true; if (e.verdict === 'wrong') wrong.push({ label: e.label, why: e.why, mins: e.mins, node: '' }); });
+      var picked = {}, wrong = [], mid = [], not = [];
+      s.log.forEach(function (e) { picked[e.id] = true; if (e.verdict === 'wrong') wrong.push({ label: e.label, why: e.why, mins: e.mins, node: '' }); if (e.verdict === 'reasonable') mid.push({ label: e.label, why: e.why, mins: e.mins, node: '' }); });
       ['place_cerebral', 'labs_first', 'fio2', 'bolus', 'observe'].forEach(function (id) { if (!picked[id]) not.push({ label: NAMES[id], why: id === 'observe' ? obsWhy(s) : whyFor(id, s), node: '' }); });
       return { path: s.log.map(function (e, i) { return { n: i + 1, label: e.label, verdict: e.verdict, why: e.why, mins: e.mins }; }),
-        wrongPicked: wrong, notPicked: not, teaching: meta.teaching, extra: '', summary: C.summary(s) };
+        wrongPicked: wrong, reasonablePicked: mid, notPicked: not, teaching: meta.teaching, extra: '', summary: C.summary(s) };
     }
   };
   root.NirsCases = root.NirsCases || {};
